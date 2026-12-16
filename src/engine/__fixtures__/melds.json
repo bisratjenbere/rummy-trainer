@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1,
+    "cards": ["5H", "6H", "7H"],
+    "wildRank": 8,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "consecutive, same suit"
+  },
+  {
+    "id": 2,
+    "cards": ["6H", "7H", "8H"],
+    "wildRank": 7,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "wild 7H sits in its natural place"
+  },
+  {
+    "id": 3,
+    "cards": ["AS", "2S", "3S"],
+    "wildRank": 8,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "ace low"
+  },
+  {
+    "id": 4,
+    "cards": ["QD", "KD", "AD"],
+    "wildRank": 8,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "ace high"
+  },
+  {
+    "id": 5,
+    "cards": ["JC", "QC", "KC", "AC"],
+    "wildRank": 8,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "4 cards, ace high"
+  },
+  {
+    "id": 6,
+    "cards": ["AH", "2H", "3H", "4H"],
+    "wildRank": 8,
+    "isPure": true,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "PURE_SEQUENCE",
+    "why": "4 cards, ace low"
+  },
+  {
+    "id": 7,
+    "cards": ["KS", "AS", "2S"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "no wrap-around"
+  },
+  {
+    "id": 8,
+    "cards": ["5H", "6S", "7H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "mixed suits"
+  },
+  {
+    "id": 9,
+    "cards": ["5H", "5H", "6H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "duplicate rank in a run"
+  },
+  {
+    "id": 10,
+    "cards": ["5H", "JK", "7H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": false,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "joker = 6"
+  },
+  {
+    "id": 11,
+    "cards": ["6H", "7D", "9H"],
+    "wildRank": 7,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "7D as joker leaves span 6-9 (4) in 3 cards"
+  },
+  {
+    "id": 12,
+    "cards": ["6H", "7D", "8H"],
+    "wildRank": 7,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": false,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "7D substitutes for the 7 of hearts"
+  },
+  {
+    "id": 13,
+    "cards": ["KH", "AH", "JK"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": false,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "joker = Q (Q-K-A)"
+  },
+  {
+    "id": 14,
+    "cards": ["AH", "JK", "3H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": false,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "joker = 2"
+  },
+  {
+    "id": 15,
+    "cards": ["KH", "JK", "2H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "would need a wrap"
+  },
+  {
+    "id": 16,
+    "cards": ["JK", "JK", "5H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": false,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "one natural card is enough"
+  },
+  {
+    "id": 17,
+    "cards": ["JK", "JK", "JK"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "no natural card"
+  },
+  {
+    "id": 18,
+    "cards": ["9H", "JK", "JK"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": true,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "precedence rule 2.5"
+  },
+  {
+    "id": 19,
+    "cards": ["9H", "9S", "9D"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": true,
+    "expected": "SET",
+    "why": "distinct suits"
+  },
+  {
+    "id": 20,
+    "cards": ["9H", "9S", "9D", "9C"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": true,
+    "expected": "SET",
+    "why": "4-card set"
+  },
+  {
+    "id": 21,
+    "cards": ["9H", "9S", "JK"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": true,
+    "expected": "SET",
+    "why": "joker fills a suit"
+  },
+  {
+    "id": 22,
+    "cards": ["9H", "9H", "9S"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "duplicate suit"
+  },
+  {
+    "id": 23,
+    "cards": ["9H", "9S", "10D"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "different ranks"
+  },
+  {
+    "id": 24,
+    "cards": ["7H", "7S", "7D"],
+    "wildRank": 7,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": true,
+    "expected": "SET",
+    "why": "natural sevens"
+  },
+  {
+    "id": 25,
+    "cards": ["9H", "9S", "7D"],
+    "wildRank": 7,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": true,
+    "expected": "SET",
+    "why": "7D substitutes"
+  },
+  {
+    "id": 26,
+    "cards": ["5H", "6H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "size 2"
+  },
+  {
+    "id": 27,
+    "cards": ["5H", "6H", "7H", "8H", "9H"],
+    "wildRank": 8,
+    "isPure": false,
+    "isImpure": false,
+    "isSet": false,
+    "expected": "INVALID",
+    "why": "size 5 (trainer allows 3 or 4 only)"
+  },
+  {
+    "id": 28,
+    "cards": ["7H", "JK", "JK"],
+    "wildRank": 7,
+    "isPure": false,
+    "isImpure": true,
+    "isSet": true,
+    "expected": "IMPURE_SEQUENCE",
+    "why": "wild 7 natural with two jokers can form sequence"
+  }
+]
