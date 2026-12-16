@@ -1,0 +1,141 @@
+[
+  {
+    "id": 1,
+    "slots": [
+      ["5H", "6H", "7H"],
+      ["AS", "2S", "3S"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "JK"]
+    ],
+    "wildRank": 8,
+    "valid": true,
+    "reasons": []
+  },
+  {
+    "id": 2,
+    "slots": [
+      ["5H", "JK", "7H"],
+      ["AS", "2S", "JK"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "8C"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": ["NO_PURE_SEQUENCE"]
+  },
+  {
+    "id": 3,
+    "slots": [
+      ["5H", "6H", "7H"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS"],
+      ["2C", "2D", "2H", "2S"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": ["NEED_SECOND_SEQUENCE"]
+  },
+  {
+    "id": 4,
+    "slots": [
+      ["5H", "6H", "7H", "8H", "9H"],
+      ["AS", "2S", "3S"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": ["WRONG_SLOT_SIZES"]
+  },
+  {
+    "id": 5,
+    "slots": [
+      ["5H", "6S", "7H"],
+      ["AS", "2S", "3S"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "KC"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": [
+      {
+        "reason": "INVALID_MELD",
+        "slotIndex": 0
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "slots": [
+      ["AH", "2H", "3H"],
+      ["5C", "6C", "7C"],
+      ["9H", "9S", "9D"],
+      ["KH", "KS", "KD", "KC"]
+    ],
+    "wildRank": 10,
+    "valid": true,
+    "reasons": []
+  },
+  {
+    "id": 7,
+    "slots": [
+      ["5H", "6H"],
+      ["AS", "2S", "3S"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "KC"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": ["WRONG_SLOT_SIZES"]
+  },
+  {
+    "id": 8,
+    "slots": [
+      ["5H", "6H", "8D"],
+      ["AS", "2S", "3S"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "KC"]
+    ],
+    "wildRank": 10,
+    "valid": false,
+    "reasons": [
+      {
+        "reason": "INVALID_MELD",
+        "slotIndex": 0
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "slots": [
+      ["JK", "JK", "JK"],
+      ["5H", "JK", "7H"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS", "KC"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": [
+      {
+        "reason": "INVALID_MELD",
+        "slotIndex": 0
+      },
+      "NO_PURE_SEQUENCE"
+    ]
+  },
+  {
+    "id": 10,
+    "slots": [
+      ["5H", "JK", "7H"],
+      ["9D", "9C", "9S"],
+      ["KD", "KH", "KS"],
+      ["2C", "2D", "2H", "2S"]
+    ],
+    "wildRank": 8,
+    "valid": false,
+    "reasons": [
+      "NO_PURE_SEQUENCE",
+      "NEED_SECOND_SEQUENCE"
+    ]
+  }
+]
