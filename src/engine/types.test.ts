@@ -153,9 +153,8 @@ describe("types", () => {
       drawnCard: null,
       humanDiscardedHistory: [],
       humanPickedFromDiscardHistory: [],
-      aiDiscardedHistory: [],
-      aiPickedFromDiscardHistory: [],
-      aiTellLog: [],
+      aiState: { tellLog: [] },
+      result: null,
     };
     expect(state.seed).toBe(12345);
   });
@@ -166,6 +165,7 @@ describe("types", () => {
       winner: "human",
       humanScore: 0,
       aiScore: 45,
+      declarationResult: null,
     };
     expect(result.winner).toBe("human");
   });
@@ -197,13 +197,13 @@ describe("types", () => {
   });
 
   it("CardPosition type compiles correctly for drawnCard", () => {
-    const pos: CardPosition = { location: "drawnCard" };
-    expect(pos.location).toBe("drawnCard");
+    const pos: CardPosition = "drawn";
+    expect(pos).toBe("drawn");
   });
 
   it("CardPosition type compiles correctly for slot", () => {
-    const pos: CardPosition = { location: "slot", slotIndex: 2, cardIndex: 1 };
-    expect(pos.slotIndex).toBe(2);
+    const pos: CardPosition = { slot: 2, index: 1 };
+    expect(pos.slot).toBe(2);
   });
 
   it("ActionResult type compiles correctly for success", () => {
@@ -221,9 +221,8 @@ describe("types", () => {
       drawnCard: null,
       humanDiscardedHistory: [],
       humanPickedFromDiscardHistory: [],
-      aiDiscardedHistory: [],
-      aiPickedFromDiscardHistory: [],
-      aiTellLog: [],
+      aiState: { tellLog: [] },
+      result: null,
     };
     const result: ActionResult = { ok: true, state };
     expect(result.ok).toBe(true);

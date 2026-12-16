@@ -102,20 +102,20 @@ export interface GameState {
   ];
   readonly aiHand: readonly Card[];
   readonly drawnCard: Card | null;
-  readonly humanDiscardedHistory: readonly Card[];
-  readonly humanPickedFromDiscardHistory: readonly Card[];
-  readonly aiDiscardedHistory: readonly Card[];
-  readonly aiPickedFromDiscardHistory: readonly Card[];
-  readonly aiTellLog: readonly TellEvent[];
-  readonly result?: RoundResult;
+  readonly humanDiscardedHistory: readonly string[]; // card IDs
+  readonly humanPickedFromDiscardHistory: readonly string[]; // card IDs
+  readonly aiState: {
+    readonly tellLog: readonly TellEvent[];
+  };
+  readonly result: RoundResult | null;
 }
 
 export interface RoundResult {
-  readonly declarer?: Player;
+  readonly declarer: Player;
   readonly winner: Player | "draw";
   readonly humanScore: number;
   readonly aiScore: number;
-  readonly declarationResult?: DeclarationResult;
+  readonly declarationResult: DeclarationResult | null;
 }
 
 // ============================================================================
@@ -128,18 +128,22 @@ export type EngineErrorCode =
   | "INVALID_POSITION"
   | "NO_DRAWN_CARD"
   | "STOCK_EMPTY"
-  | "INVALID_CARD_ID";
+  | "EMPTY_DISCARD_PILE"
+  | "CARD_NOT_FOUND"
+  | "INVALID_CARD_ID"
+  | "GAME_OVER"
+  | "UNKNOWN_ACTION";
 
 export type Action =
   | { type: "DRAW_DECK"; reason?: string }
   | { type: "DRAW_DISCARD"; reason?: string }
-  | { type: "SWAP"; a: CardPosition; b: CardPosition }
+  | { type: "SWAP"; positionA: CardPosition; positionB: CardPosition }
   | { type: "DISCARD"; cardId?: string; reason?: string }
   | { type: "DECLARE"; cardId?: string; reason?: string };
 
 export type CardPosition =
-  | { location: "drawnCard" }
-  | { location: "slot"; slotIndex: 0 | 1 | 2 | 3; cardIndex: number };
+  | "drawn"
+  | { slot: 0 | 1 | 2 | 3; index: number };
 
 export type ActionResult =
   | { readonly ok: true; readonly state: GameState }
