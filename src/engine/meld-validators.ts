@@ -149,6 +149,9 @@ export function isPureSequence(cards: readonly Card[], wildRank: number): boolea
  * At least one joker substitutes. Non-joker cards share one suit, 
  * have distinct ranks, and fit within the group size span.
  * 
+ * Note: "Always try the natural reading first" (rule 2.1) means we reject
+ * impure sequence if all wild-rank cards playing naturally form a valid set.
+ * 
  * @param cards - Array of cards to validate
  * @param wildRank - Current wild rank (1-13)
  * @returns true if the group is an impure sequence
@@ -162,6 +165,24 @@ export function isImpureSequence(cards: readonly Card[], wildRank: number): bool
   // If it's a pure sequence, it's not impure (mutually exclusive)
   if (isPureSequence(cards, wildRank)) {
     return false;
+  }
+  
+  // Rule 2.1: "Always try the natural reading first"
+  // If all wild-rank cards playing naturally form a valid set, prefer that
+  const allWildRank = cards.every((c) => c.rank === wildRank || c.isPrintedJoker);
+  if (allWildRank && !cards.some((c) => c.isPrintedJoker)) {
+    // All cards are wild-rank (no printed jokers)
+    // Check if they form a valid set when all play naturally
+    const ranks = new Set(cards.map((c) => c.rank));
+    if (ranks.size === 1) {
+      // Same rank - check distinct suits
+      const suits = cards.map((c) => c.suit);
+      const uniqueSuits = new Set(suits);
+      if (uniqueSuits.size === suits.length) {
+        // Forms a valid set naturally, so not an impure sequence
+        return false;
+      }
+    }
   }
   
   // Check no duplicate card ids
