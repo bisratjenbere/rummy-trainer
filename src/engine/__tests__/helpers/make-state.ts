@@ -1,4 +1,4 @@
-import type { GameState, Card, RoundResult } from "../../types";
+import type { GameState, Card } from "../../types";
 import { createDecks, applyWildRank } from "../../cards";
 
 /**
@@ -38,10 +38,11 @@ export function makeState(overrides: Partial<GameState>): GameState {
  * Creates a minimal valid card for testing.
  */
 export function makeCard(id: string, rank: number, suit: string = "hearts"): Card {
+  type Suit = "hearts" | "diamonds" | "clubs" | "spades" | "joker";
   return {
     id,
     deck: 1,
-    suit: suit as any,
+    suit: suit as Suit,
     rank,
     points: rank === 1 || rank >= 10 ? 10 : rank,
     isPrintedJoker: false,

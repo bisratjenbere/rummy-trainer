@@ -3,6 +3,7 @@ import { reduce, createInitialState } from "../reducer";
 import { makeState, makeCardsWithWildRank } from "./helpers/make-state";
 import { handScore } from "../partition";
 import { MAX_TURNS } from "../constants";
+import type { Card } from "../types";
 
 describe("Directed Scenarios (Task 0b)", () => {
   describe("Empty stock scenarios", () => {
@@ -67,12 +68,17 @@ describe("Directed Scenarios (Task 0b)", () => {
     it("turnCount > MAX_TURNS -> DRAW ends with handScore both sides", () => {
       const cards = makeCardsWithWildRank(8);
 
-      const humanHand = [
-        [cards[0]!, cards[1]!, cards[2]!],
-        [cards[3]!, cards[4]!, cards[5]!],
-        [cards[6]!, cards[7]!, cards[8]!],
-        [cards[9]!, cards[10]!, cards[11]!, cards[12]!],
-      ];
+      const humanHand: readonly [
+        readonly Card[],
+        readonly Card[],
+        readonly Card[],
+        readonly Card[]
+      ] = [
+          [cards[0]!, cards[1]!, cards[2]!],
+          [cards[3]!, cards[4]!, cards[5]!],
+          [cards[6]!, cards[7]!, cards[8]!],
+          [cards[9]!, cards[10]!, cards[11]!, cards[12]!],
+        ];
 
       const state = makeState({
         turnCount: MAX_TURNS + 1,
