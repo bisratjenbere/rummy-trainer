@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { createInitialState, reduce } from "./reducer";
 import type { GameState, Action } from "./types";
 import { SLOT_SIZES, MAX_TURNS } from "./constants";
+import { parseCardShorthand } from "./meld-validators";
 
 describe("createInitialState", () => {
   it("deals 13 cards to humanSlots (sizes [3,3,3,4]), 13 to aiHand, 1 to discard pile, 79 in stock", () => {
@@ -420,6 +421,23 @@ describe("reduce - determinism", () => {
     }
 
     expect(s1).toEqual(s2);
+  });
+
+  it('DECLARE with invalid cardId returns CARD_NOT_FOUND', () => {
+    let state = createInitialState(100);
+
+    // Progress to DISCARD phase
+    let result = reduce(state, { type: 'DRAW_DECK' });
+    if (!result.ok) throw new Error('DRAW_DECK failed');
+    state = result.state;
+
+    // Try to declare with non-existent card
+    result = reduce(state, { type: 'DECLARE', cardId: 'nonexistent_card_id' });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe('CARD_NOT_FOUND');
+    }
   });
 });
 

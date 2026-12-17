@@ -14,9 +14,9 @@ describe('arrangeHand', () => {
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     expect(result.slots).toHaveLength(4);
     const sizes = result.slots.map((slot) => slot.length);
     const sortedSizes = [...sizes].sort((a, b) => a - b);
@@ -41,7 +41,7 @@ describe('arrangeHand', () => {
       parseCardShorthand('KS'),
       parseCardShorthand('KC'),
     ];
-    
+
     // Should not throw, should handle unsorted input
     const result = arrangeHand(cards, 8);
     expect(result).toBeDefined();
@@ -56,12 +56,12 @@ describe('arrangeHand', () => {
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     // Slot 3 should have 4 cards
     expect(result.slots[3]).toHaveLength(4);
-    
+
     // Slots 0-2 should have 3 cards each
     expect(result.slots[0]).toHaveLength(3);
     expect(result.slots[1]).toHaveLength(3);
@@ -83,12 +83,12 @@ describe('arrangeHand', () => {
       parseCardShorthand('KD'),
       parseCardShorthand('AD'),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     // Should have 4 slots
     expect(result.slots).toHaveLength(4);
-    
+
     // All 13 cards should be placed
     const totalCards = result.slots.reduce((sum, slot) => sum + slot.length, 0);
     expect(totalCards).toBe(13);
@@ -101,9 +101,9 @@ describe('arrangeHand', () => {
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     expect(canDeclare(result.slots, 8)).toBe(true);
   });
 
@@ -115,9 +115,9 @@ describe('arrangeHand', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2H'),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     expect(result.slots).toHaveLength(4);
     const totalInSlots = result.slots.reduce((sum, slot) => sum + slot.length, 0);
     expect(totalInSlots).toBe(13);
@@ -132,10 +132,10 @@ describe('arrangeHand', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2H'),
     ];
-    
+
     const result = arrangeHand(cards, 8);
     const bestDiscardResult = bestDiscard(cards, 8);
-    
+
     expect(result.drawnCard?.id).toBe(bestDiscardResult.card.id);
   });
 
@@ -150,9 +150,9 @@ describe('arrangeHand', () => {
       parseCardShorthand('4D'),
       parseCardShorthand('10C'),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     expect(result.slots).toHaveLength(4);
     expect(result.slots[3]).toHaveLength(4);
   });
@@ -164,12 +164,12 @@ describe('arrangeHand', () => {
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     // Slot 3 should have the 4-card meld
     expect(result.slots[3]).toHaveLength(4);
-    
+
     // Slots 0-2 should have 3-card melds
     expect(result.slots[0]).toHaveLength(3);
     expect(result.slots[1]).toHaveLength(3);
@@ -185,9 +185,9 @@ describe('arrangeHand', () => {
       ...['KD', 'KH', 'KS'].map(parseCardShorthand),
       parseCardShorthand('2D'),
     ];
-    
+
     const result = arrangeHand(cards, 8);
-    
+
     expect(result.slots).toHaveLength(4);
     expect(result.slots[3]).toHaveLength(4);
   });
@@ -205,24 +205,68 @@ describe('arrangeHand property tests', () => {
             ...['9D', '9C', '9S'].map(parseCardShorthand),
             ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
           ];
-          
+
           // Shuffle the cards
           const shuffled = [...cards].sort(() => {
             const idx = shuffleIndices[0] ?? 0;
             return (idx % 3) - 1;
           });
-          
+
           const result1 = arrangeHand(cards, 8);
           const result2 = arrangeHand(shuffled, 8);
-          
+
           // Extract card IDs from slots
           const ids1 = result1.slots.flatMap((slot) => slot.map((c) => c.id)).sort();
           const ids2 = result2.slots.flatMap((slot) => slot.map((c) => c.id)).sort();
-          
+
           expect(ids1).toEqual(ids2);
         }
       ),
       { numRuns: 10 }
     );
+  });
+
+  it('handles hand with no valid melds (all deadwood)', () => {
+    // Hand with truly scattered cards - no sequences or sets possible
+    const cards = [
+      parseCardShorthand('2H'),
+      parseCardShorthand('5D'),
+      parseCardShorthand('9C'),
+      parseCardShorthand('KS'),
+      parseCardShorthand('3D'),  // Different suit from 2H
+      parseCardShorthand('7C'),  // Different suit from 5D
+      parseCardShorthand('10H'), // Different suit from 9C
+      parseCardShorthand('QD'),  // Different suit from KS
+      parseCardShorthand('4S'),
+      parseCardShorthand('6C'),
+      parseCardShorthand('JH'),
+      parseCardShorthand('AD'),
+      parseCardShorthand('8S'),
+    ];
+
+    const result = arrangeHand(cards, 8);
+
+    // Should return 4 slots with sizes [3,3,3,4]
+    expect(result.slots.map((s) => s.length)).toEqual([3, 3, 3, 4]);
+
+    // All 13 cards should be present
+    const allCards = result.slots.flat();
+    expect(allCards.length).toBe(13);
+  });
+
+  it('handles 14 cards with explicit drawnCard matching bestDiscard', () => {
+    const cards = [
+      ...['5H', '6H', '7H'].map(parseCardShorthand),
+      ...['AS', '2S', '3S'].map(parseCardShorthand),
+      ...['9D', '9C', '9S'].map(parseCardShorthand),
+      ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
+      parseCardShorthand('2H'),
+    ];
+
+    const result = arrangeHand(cards, 8);
+    const bestDiscardResult = bestDiscard(cards, 8);
+
+    expect(result.drawnCard).toBeDefined();
+    expect(result.drawnCard?.id).toBe(bestDiscardResult.card.id);
   });
 });
