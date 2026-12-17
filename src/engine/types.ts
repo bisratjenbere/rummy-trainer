@@ -92,8 +92,10 @@ export interface GameState {
   ];
   readonly aiHand: readonly Card[];
   readonly drawnCard: Card | null;
-  readonly humanDiscardedHistory: readonly string[]; // card IDs
-  readonly humanPickedFromDiscardHistory: readonly string[]; // card IDs
+  readonly humanDiscardedHistory: readonly Card[];
+  readonly humanPickedFromDiscardHistory: readonly Card[];
+  readonly aiDiscardedHistory: readonly Card[];
+  readonly aiPickedFromDiscardHistory: readonly Card[];
   readonly aiState: {
     readonly tellLog: readonly TellEvent[];
   };

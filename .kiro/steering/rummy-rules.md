@@ -123,7 +123,7 @@ If sizes are wrong, return only `WRONG_SLOT_SIZES`. Otherwise return every reaso
 - `DISCARD` phase: the player may `SWAP` any two positions (slot cards and `drawnCard`), then either `DISCARD` the card in `drawnCard`, or `DECLARE` using `drawnCard` as the finishing discard.
 - The AI performs draw and discard in one step. `turnCount` increases by 1 after the AI discards.
 - Stock empty: reshuffle the discard pile except its top card, with seed `seed + reshuffleCount`.
-- **Additive state fields** (beyond the brief's schema): `seed`, `reshuffleCount`, `currentPlayer: "human" | "ai"`, `humanDiscardedHistory`, `humanPickedFromDiscardHistory`, `aiState.tellLog`, `result` (`winner`, `scores`, `declaration reasons`). The brief's fields keep their exact names.
+- **Additive state fields** (beyond the brief's schema): `seed`, `reshuffleCount`, `currentPlayer: "human" | "ai"`, `humanDiscardedHistory: Card[]`, `humanPickedFromDiscardHistory: Card[]`, `aiDiscardedHistory: Card[]`, `aiPickedFromDiscardHistory: Card[]`, `aiState: { tellLog: TellEvent[] }`, `result: RoundResult | null`. The brief's fields keep their exact names.
 - **Turn cap:** if `turnCount` exceeds `MAX_TURNS` (100), the round ends as a `DRAW` and both sides score `handScore` of their hand. This stops AI-vs-AI simulations from looping forever.
 - Illegal actions never throw. The reducer returns `{ ok: false, error }` and leaves state untouched.
 
