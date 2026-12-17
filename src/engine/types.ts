@@ -26,10 +26,6 @@ export interface MeldClassification {
   readonly jokerCount: number;
 }
 
-// ============================================================================
-// Declaration
-// ============================================================================
-
 export type DeclarationReason =
   | "WRONG_SLOT_SIZES"
   | "INVALID_MELD"
@@ -46,9 +42,6 @@ export interface DeclarationResult {
   readonly reasons?: readonly DeclarationFailure[];
 }
 
-// ============================================================================
-// Partitioning and Deadwood
-// ============================================================================
 
 export interface Partition {
   readonly melds: readonly (readonly Card[])[];
@@ -56,9 +49,6 @@ export interface Partition {
   readonly deadwood: number;
 }
 
-// ============================================================================
-// Auto-arrange
-// ============================================================================
 
 export interface ArrangedHand {
   readonly slots: readonly [

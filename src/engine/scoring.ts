@@ -32,7 +32,7 @@ export function scoreRound(
   let declarerScore: number;
   let opponentScore: number;
   let winner: Player;
-  
+
   if (declarationResult.valid) {
     // Valid declaration: declarer wins
     declarerScore = 0;
@@ -44,11 +44,11 @@ export function scoreRound(
     opponentScore = 0;
     winner = declarer === 'human' ? 'ai' : 'human';
   }
-  
+
   // Map scores to human/AI based on who was the declarer
   const humanScore = declarer === 'human' ? declarerScore : opponentScore;
   const aiScore = declarer === 'ai' ? declarerScore : opponentScore;
-  
+
   return {
     declarer,
     winner,

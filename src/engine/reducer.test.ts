@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { createInitialState, reduce } from "./reducer";
 import type { GameState, Action } from "./types";
 import { SLOT_SIZES, MAX_TURNS } from "./constants";
-import { parseCardShorthand } from "./meld-validators";
 
 describe("createInitialState", () => {
   it("deals 13 cards to humanSlots (sizes [3,3,3,4]), 13 to aiHand, 1 to discard pile, 79 in stock", () => {

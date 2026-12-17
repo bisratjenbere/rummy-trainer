@@ -1,0 +1,29 @@
+{
+  "coach": {
+    "meld_pure_seq": "Pure Sequence",
+    "meld_impure_seq": "Sequence with Joker",
+    "meld_set": "Set",
+
+    "tip_pure_locked": "Pure Sequence locked: {cards}. This protects you from the 80-point penalty.",
+    "tip_pure_missing": "No Pure Sequence yet. Build one first: without it you cannot declare, and if you lose your whole hand is counted.",
+    "tip_meld_ready": "These cards already form a {meldType}: {cards}. Put them together in one slot.",
+    "tip_triangle": "Triangle Detected ({cards}): 4 cards can complete this group—do not break it!",
+    "tip_triangle_live": "Triangle ({cards}): {live} of your 4 outs are still available. Keep it!",
+    "tip_open_ended": "Open-ended draw ({cards}): {out1} or {out2} completes it. Twice as strong as an edge draw.",
+    "tip_edge_draw": "Edge draw ({cards}): only {out1} completes it. Weaker than an open-ended pair.",
+    "tip_dead_draw": "Dead draw ({cards}): every card that completes it is already out of play. Consider releasing these cards.",
+    "tip_high_trap": "Danger: {card} is an isolated 10-point card. Discard it early.",
+    "tip_high_trap_late": "{card} is still isolated and worth 10 points. Every turn you hold it risks a big penalty.",
+    "tip_safe_discard": "Safe Discard: Opponent threw {oppCard}, so {card} is likely safe.",
+    "tip_feed_alert": "Feed alert: the opponent picked up {oppCard}, so discarding {card} may complete their group.",
+    "tip_feed_overrides_safe": "{card} looks safe by suit, but the opponent picked up {oppCard}. Feed risk wins.",
+
+    "badge_pure_lock": "Pure Sequence, locked",
+    "badge_triangle": "Triangle, 4 outs",
+    "badge_open_ended": "Open-ended, 2 outs",
+    "badge_edge_draw": "Edge draw, 1 out",
+    "badge_trap": "Danger, isolated 10-point card",
+    "badge_safe": "Safe discard",
+    "badge_feed": "Feed risk"
+  }
+}
