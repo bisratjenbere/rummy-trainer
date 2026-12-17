@@ -16,19 +16,19 @@ export function isNearSameSuit(a: Card, b: Card, maxDistance: number): boolean {
   if (a.suit === 'joker' || b.suit === 'joker') {
     return false;
   }
-  
+
   // Different suits
   if (a.suit !== b.suit) {
     return false;
   }
-  
+
   // Calculate rank distance, treating Ace as 1 or 14
   const rank1 = a.rank;
   const rank2 = b.rank;
-  
+
   // Direct distance
   const directDistance = Math.abs(rank1 - rank2);
-  
+
   // Try Ace as 14
   let aceHighDistance = Infinity;
   if (rank1 === 1) {
@@ -36,9 +36,9 @@ export function isNearSameSuit(a: Card, b: Card, maxDistance: number): boolean {
   } else if (rank2 === 1) {
     aceHighDistance = Math.abs(rank1 - 14);
   }
-  
+
   const minDistance = Math.min(directDistance, aceHighDistance);
-  
+
   return minDistance <= maxDistance;
 }
 
@@ -55,6 +55,6 @@ export function isSameRankOtherSuit(a: Card, b: Card): boolean {
   if (a.suit === 'joker' || b.suit === 'joker') {
     return false;
   }
-  
+
   return a.rank === b.rank && a.suit !== b.suit;
 }
