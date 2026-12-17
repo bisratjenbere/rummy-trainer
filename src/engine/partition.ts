@@ -1,6 +1,6 @@
 import type { Card, Partition, MeldKind } from './types';
 import { classifyMeld } from './classify';
-import { compareCardIds, sumPoints, computeMask } from './utils';
+import { compareCardIds, sumPoints, computeMask, sumPointsInMask } from './utils';
 import { MAX_HAND_SCORE } from './constants';
 
 interface Meld {
@@ -98,7 +98,7 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
   }
   
   // Run recursive search
-  const totalPoints = sumPoints(sortedCards);
+  const totalPoints = sumPoints(sortedCards, wildRank);
   const memo = new Map<number, SearchResult>();
   
   const result = search(
@@ -110,6 +110,7 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
     sortedCards,
     melds,
     totalPoints,
+    wildRank,
     memo
   );
   
@@ -158,6 +159,7 @@ function search(
   cards: readonly Card[],
   melds: readonly Meld[],
   totalPoints: number,
+  wildRank: number,
   memo: Map<number, SearchResult>
 ): SearchResult {
   // Base case: processed all cards
@@ -169,16 +171,8 @@ function search(
       return { deadwood: Infinity, meldMasks: [] };
     }
     
-    // Calculate deadwood
-    let deadwoodPoints = 0;
-    for (let i = 0; i < cards.length; i++) {
-      if ((usedMask & (1 << i)) === 0) {
-        const card = cards[i];
-        if (card) {
-          deadwoodPoints += card.points;
-        }
-      }
-    }
+    // Calculate deadwood using wildRank
+    const deadwoodPoints = sumPointsInMask(cards, ~usedMask & ((1 << cards.length) - 1), wildRank);
     
     return { deadwood: deadwoodPoints, meldMasks: [] };
   }
@@ -203,6 +197,7 @@ function search(
       cards,
       melds,
       totalPoints,
+      wildRank,
       memo
     );
   }
@@ -217,6 +212,7 @@ function search(
     cards,
     melds,
     totalPoints,
+    wildRank,
     memo
   );
   
@@ -242,6 +238,7 @@ function search(
       cards,
       melds,
       totalPoints,
+      wildRank,
       memo
     );
     

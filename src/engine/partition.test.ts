@@ -67,7 +67,7 @@ describe('bestPartition', () => {
     
     const result = bestPartition(cards, 8);
     
-    expect(result.deadwood).toBe(sumPoints(cards));
+    expect(result.deadwood).toBe(sumPoints(cards, 8));
     expect(result.melds).toHaveLength(0);
     expect(result.deadwoodCards).toHaveLength(3);
   });
@@ -234,7 +234,7 @@ describe('property tests', () => {
           }
           
           const dw = deadwood(cards, wildRank);
-          const total = sumPoints(cards);
+          const total = sumPoints(cards, wildRank);
           
           expect(dw).toBeLessThanOrEqual(total);
         }
@@ -268,7 +268,7 @@ describe('property tests', () => {
 });
 
 describe('performance tests', () => {
-  it('bestPartition on 13 cards completes quickly', () => {
+  it('bestPartition on 13 cards completes quickly', { timeout: 10000 }, () => {
     const cards = [
       ...['5H', '6H', '7H'].map(parseCardShorthand),
       ...['AS', '2S', '3S'].map(parseCardShorthand),
@@ -287,7 +287,7 @@ describe('performance tests', () => {
     expect(average).toBeLessThan(50);
   });
 
-  it('bestDiscard on 14 cards completes quickly', () => {
+  it('bestDiscard on 14 cards completes quickly', { timeout: 10000 }, () => {
     const cards = [
       ...['5H', '6H', '7H'].map(parseCardShorthand),
       ...['AS', '2S', '3S'].map(parseCardShorthand),

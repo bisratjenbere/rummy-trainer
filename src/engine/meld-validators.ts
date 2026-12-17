@@ -4,6 +4,24 @@ import { MIN_NATURAL_CARDS } from './constants';
 let parseCounter = 0;
 
 /**
+ * Returns true if a card is a wild joker based on the wildRank argument.
+ * A card is a wild joker if it's not a printed joker and its rank equals wildRank.
+ */
+function _isWild(card: Card, wildRank: number): boolean {
+  return !card.isPrintedJoker && card.rank === wildRank;
+}
+
+/**
+ * Returns the effective points of a card based on the wildRank argument.
+ * Wild jokers have 0 points, others have their base points.
+ */
+function _getPoints(card: Card, wildRank: number): number {
+  if (card.isPrintedJoker) return 0;
+  if (card.rank === wildRank) return 0;
+  return card.rank === 1 || card.rank >= 10 ? 10 : card.rank;
+}
+
+/**
  * Parses a card shorthand notation (e.g., "5H", "KD", "JK") into a Card object.
  * Used for test fixtures. Each call generates a unique card id.
  * 

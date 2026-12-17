@@ -43,8 +43,19 @@ export function combinations<T>(items: readonly T[], k: number): T[][] {
 /**
  * Calculates the total points of an array of cards.
  */
-export function sumPoints(cards: readonly Card[]): number {
-  return cards.reduce((sum, card) => sum + card.points, 0);
+/**
+ * Sums the points of cards based on the wildRank argument.
+ * Wild jokers (rank === wildRank) have 0 points.
+ * Printed jokers have 0 points.
+ * Others: A,K,Q,J,10 = 10; 2-9 = face value.
+ */
+export function sumPoints(cards: readonly Card[], wildRank: number): number {
+  return cards.reduce((sum, card) => {
+    if (card.isPrintedJoker) return sum;
+    if (card.rank === wildRank) return sum;
+    const points = card.rank === 1 || card.rank >= 10 ? 10 : card.rank;
+    return sum + points;
+  }, 0);
 }
 
 /**
@@ -76,13 +87,24 @@ export function computeMask(subset: readonly Card[], allCards: readonly Card[]):
 /**
  * Calculates the total points of cards represented by a bitmask.
  */
-export function sumPointsInMask(cards: readonly Card[], mask: number): number {
+/**
+ * Sums the points of cards in a bitmask based on the wildRank argument.
+ * Wild jokers (rank === wildRank) have 0 points.
+ */
+export function sumPointsInMask(
+  cards: readonly Card[],
+  mask: number,
+  wildRank: number
+): number {
   let total = 0;
   for (let i = 0; i < cards.length; i++) {
     if ((mask & (1 << i)) !== 0) {
       const card = cards[i];
       if (card) {
-        total += card.points;
+        if (card.isPrintedJoker) continue;
+        if (card.rank === wildRank) continue;
+        const points = card.rank === 1 || card.rank >= 10 ? 10 : card.rank;
+        total += points;
       }
     }
   }
