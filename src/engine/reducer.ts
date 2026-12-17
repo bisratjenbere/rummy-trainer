@@ -83,10 +83,7 @@ export function createInitialState(
   };
 }
 
-/**
- * Pure reducer: applies an action to the game state and returns the new state.
- * Returns { ok: false, error } if the action is illegal.
- */
+
 export function reduce(state: GameState, action: Action): ActionResult {
   // Check turn cap first
   if (state.turnCount > MAX_TURNS && state.result === null) {
@@ -126,6 +123,8 @@ export function reduce(state: GameState, action: Action): ActionResult {
       return handleDiscard(state, action);
     case "DECLARE":
       return handleDeclare(state, action);
+    case "AUTO_ARRANGE":
+      return handleAutoArrange(state);
     default:
       return { ok: false, error: "UNKNOWN_ACTION" };
   }
@@ -604,6 +603,28 @@ function handleDeclare(
         ...state.aiState,
         tellLog: newTellLog,
       },
+    },
+  };
+}
+
+function handleAutoArrange(state: GameState): ActionResult {
+  // Cannot arrange after game is over (checked in reduce, but defensive)
+  if (state.result !== null) {
+    return { ok: false, error: "GAME_OVER" };
+  }
+
+  // Flatten humanSlots into an array
+  const flat = state.humanSlots.flat();
+
+  // Call arrangeHand with the 13 cards
+  const arranged = arrangeHand(flat, state.wildRank);
+
+  // Return new state with rearranged slots, drawnCard unchanged
+  return {
+    ok: true,
+    state: {
+      ...state,
+      humanSlots: arranged.slots,
     },
   };
 }
