@@ -12,6 +12,8 @@
     "lint": "eslint . --ext .ts,.tsx",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "COVERAGE=1 vitest run --coverage",
+    "test:perf": "vitest run src/engine/partition.test.ts src/engine/smoke.test.ts",
     "e2e": "playwright test"
   },
   "dependencies": {
