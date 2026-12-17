@@ -352,6 +352,120 @@ console.log(isSameRankOtherSuit(c6H, c6S)); // true
 
 ---
 
+## M1-Engine-Patch Functions
+
+### `getPoints(card: Card, wildRank: number): number`
+
+Returns the points value of a card given the wildRank. Printed jokers and wild-rank cards return 0, A/10/J/Q/K return 10, 2-9 return face value.
+
+```ts
+const kh = { rank: 13, suit: 'hearts', isPrintedJoker: false, ... };
+console.log(getPoints(kh, 8)); // 10
+
+const c8h = { rank: 8, suit: 'hearts', isPrintedJoker: false, ... };
+console.log(getPoints(c8h, 8)); // 0 (wild joker)
+
+const c5d = { rank: 5, suit: 'diamonds', isPrintedJoker: false, ... };
+console.log(getPoints(c5d, 8)); // 5
+```
+
+### `isWild(card: Card, wildRank: number): boolean`
+
+Returns `true` if the card is a wild joker (rank equals wildRank and not a printed joker).
+
+```ts
+const c8h = { rank: 8, suit: 'hearts', isPrintedJoker: false, ... };
+console.log(isWild(c8h, 8)); // true
+
+const joker = { rank: 0, suit: 'joker', isPrintedJoker: true, ... };
+console.log(isWild(joker, 8)); // false (printed joker, not wild)
+```
+
+### `discardOptions(cards14: readonly Card[], wildRank: number): DiscardOption[]`
+
+Returns all 14 possible discard options sorted by total order: deadwood ascending (lower is better), points descending (higher is better), neighbourCount ascending (isolated cards preferred), card.id ascending (deterministic tie-breaker). Each option includes: card, rest (13 cards), partition, deadwood, points, neighbourCount.
+
+**Performance:** Completes in ~40-50ms per call (< 100ms design target).
+
+```ts
+const hand14 = /* 14 cards */;
+const options = discardOptions(hand14, 8);
+
+console.log(options.length); // 14 (one per card)
+console.log(options[0]!.card.id); // 'deck1_clubs_4' (best discard)
+console.log(options[0]!.deadwood); // 0 (resulting deadwood)
+console.log(options[0]!.points); // 4 (card points)
+console.log(options[0]!.neighbourCount); // 0 (isolated)
+
+// Throws error if not exactly 14 cards
+try {
+  discardOptions(hand13, 8);
+} catch (e) {
+  console.log(e.message); // 'discardOptions requires exactly 14 cards'
+}
+```
+
+### `neighbourCount(card: Card, hand: readonly Card[], wildRank: number): number`
+
+Counts neighboring cards for a given card. A neighbor is a card that is either same suit with rank distance ≤ 2, or same rank with different suit. Wild jokers and printed jokers have no neighbors (always returns 0). Wild jokers and printed jokers are not counted as neighbors for other cards.
+
+```ts
+const c6h = { rank: 6, suit: 'hearts', ... };
+const c7h = { rank: 7, suit: 'hearts', ... };
+const c8h = { rank: 8, suit: 'hearts', ... }; // wild when wildRank=8
+const hand = [c6h, c7h, c8h];
+
+console.log(neighbourCount(c6h, hand, 8)); // 1 (only 7H is near, 8H is wild)
+console.log(neighbourCount(c7h, hand, 8)); // 1 (only 6H is near, 8H is wild)
+console.log(neighbourCount(c8h, hand, 8)); // 0 (wild jokers have no neighbors)
+
+const c9h = { rank: 9, suit: 'hearts', ... };
+const c9s = { rank: 9, suit: 'spades', ... };
+const hand2 = [c9h, c9s];
+console.log(neighbourCount(c9h, hand2, 8)); // 1 (9S, same rank)
+```
+
+### `isolated(card: Card, hand: readonly Card[], wildRank: number): boolean`
+
+Returns `true` if a card is isolated (has no neighbors and is not a joker). Jokers are never isolated.
+
+```ts
+const ks = { rank: 13, suit: 'spades', ... };
+const c2h = { rank: 2, suit: 'hearts', ... };
+const hand = [ks, c2h]; // unrelated cards
+
+console.log(isolated(ks, hand, 8)); // true (no neighbors)
+console.log(isolated(c2h, hand, 8)); // true (no neighbors)
+
+const c8h = { rank: 8, suit: 'hearts', ... };
+const hand2 = [c8h, c2h];
+console.log(isolated(c8h, hand2, 8)); // false (wild joker, never isolated)
+```
+
+### `AUTO_ARRANGE` Action
+
+Applies the best 3+3+3+4 partition to `humanSlots`. Works in any phase, leaves `drawnCard` unchanged.
+
+```ts
+let state = createInitialState(42);
+// ... play some turns ...
+
+// Rearrange human's slots to optimal partition
+const result = reduce(state, { type: 'AUTO_ARRANGE' });
+if (result.ok) {
+  state = result.state;
+  console.log(state.humanSlots); // Rearranged to best partition
+}
+
+// Error if game is over
+const gameOverState = { ...state, result: { ... } };
+const errorResult = reduce(gameOverState, { type: 'AUTO_ARRANGE' });
+console.log(errorResult.ok); // false
+console.log(errorResult.error); // 'GAME_OVER'
+```
+
+---
+
 ## Constants
 
 All constants are defined in `src/engine/constants.ts`:
