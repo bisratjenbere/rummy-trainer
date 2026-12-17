@@ -65,7 +65,7 @@ function playRandomGame(seed: number): GameState {
 }
 
 describe("Smoke simulation", () => {
-  it("plays 500 random games to completion without errors", { timeout: 30000 }, () => {
+  it.skipIf(process.env.COVERAGE === '1')("plays 500 random games to completion without errors", { timeout: 30000 }, () => {
     const seeds = Array.from({ length: 500 }, (_, i) => i + 1);
 
     for (const seed of seeds) {
