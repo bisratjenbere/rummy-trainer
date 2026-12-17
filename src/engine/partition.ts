@@ -26,7 +26,7 @@ interface SearchResult {
 export function bestPartition(cards: readonly Card[], wildRank: number): Partition {
   // Sort cards by id first
   const sortedCards = [...cards].sort(compareCardIds);
-  
+
   if (sortedCards.length === 0) {
     return {
       melds: [],
@@ -34,10 +34,10 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
       deadwood: 0,
     };
   }
-  
+
   // Enumerate all valid 3- and 4-card melds
   const melds: Meld[] = [];
-  
+
   // Try all 3-card combinations
   for (let i = 0; i < sortedCards.length - 2; i++) {
     for (let j = i + 1; j < sortedCards.length - 1; j++) {
@@ -45,15 +45,15 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
         const card1 = sortedCards[i];
         const card2 = sortedCards[j];
         const card3 = sortedCards[k];
-        
+
         if (card1 && card2 && card3) {
           const group = [card1, card2, card3];
           const classification = classifyMeld(group, wildRank);
-          
+
           if (classification.kind !== 'INVALID') {
             const mask = computeMask(group, sortedCards);
             const lowestBit = i; // Lowest index in the meld
-            
+
             melds.push({
               cards: group,
               mask,
@@ -65,7 +65,7 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
       }
     }
   }
-  
+
   // Try all 4-card combinations
   for (let i = 0; i < sortedCards.length - 3; i++) {
     for (let j = i + 1; j < sortedCards.length - 2; j++) {
@@ -75,15 +75,15 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
           const card2 = sortedCards[j];
           const card3 = sortedCards[k];
           const card4 = sortedCards[l];
-          
+
           if (card1 && card2 && card3 && card4) {
             const group = [card1, card2, card3, card4];
             const classification = classifyMeld(group, wildRank);
-            
+
             if (classification.kind !== 'INVALID') {
               const mask = computeMask(group, sortedCards);
               const lowestBit = i;
-              
+
               melds.push({
                 cards: group,
                 mask,
@@ -96,11 +96,11 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
       }
     }
   }
-  
+
   // Run recursive search
   const totalPoints = sumPoints(sortedCards, wildRank);
   const memo = new Map<number, SearchResult>();
-  
+
   const result = search(
     0,           // cardIndex
     0,           // usedMask
@@ -113,7 +113,7 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
     wildRank,
     memo
   );
-  
+
   // If no countable partition found, return all as deadwood
   if (result.deadwood === Infinity) {
     return {
@@ -122,11 +122,11 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
       deadwood: totalPoints,
     };
   }
-  
+
   // Extract melds and deadwood from result
   const chosenMelds: (readonly Card[])[] = [];
   const usedCards = new Set<string>();
-  
+
   for (const meldMask of result.meldMasks) {
     // Find the meld with this mask
     const meld = melds.find((m) => m.mask === meldMask);
@@ -137,9 +137,9 @@ export function bestPartition(cards: readonly Card[], wildRank: number): Partiti
       }
     }
   }
-  
+
   const deadwoodCards = sortedCards.filter((c) => !usedCards.has(c.id));
-  
+
   return {
     melds: chosenMelds,
     deadwoodCards,
@@ -166,17 +166,17 @@ function search(
   if (cardIndex >= cards.length) {
     // Check countability
     const isCountable = hasPure && (sequenceCount >= 2 || (!hasSet && sequenceCount >= 1));
-    
+
     if (!isCountable) {
       return { deadwood: Infinity, meldMasks: [] };
     }
-    
+
     // Calculate deadwood using wildRank
     const deadwoodPoints = sumPointsInMask(cards, ~usedMask & ((1 << cards.length) - 1), wildRank);
-    
+
     return { deadwood: deadwoodPoints, meldMasks: [] };
   }
-  
+
   // Check memo
   const cappedSeqCount = Math.min(sequenceCount, 2);
   const memoKey = packMemoKey(cardIndex, usedMask, hasPure, cappedSeqCount, hasSet);
@@ -184,7 +184,7 @@ function search(
   if (cached) {
     return cached;
   }
-  
+
   // Check if current card is already used
   if ((usedMask & (1 << cardIndex)) !== 0) {
     // Skip to next card
@@ -201,7 +201,7 @@ function search(
       memo
     );
   }
-  
+
   // Option 1: Leave as deadwood
   const leaveResult = search(
     cardIndex + 1,
@@ -215,20 +215,20 @@ function search(
     wildRank,
     memo
   );
-  
+
   let bestResult = leaveResult;
-  
+
   // Option 2: Take a meld containing this card as its lowest bit
   for (const meld of melds) {
     if (meld.lowestBit !== cardIndex) continue;
     if ((meld.mask & usedMask) !== 0) continue; // Overlaps with used cards
-    
+
     const newUsedMask = usedMask | meld.mask;
     const newHasPure = hasPure || (meld.kind === 'PURE_SEQUENCE');
     const isSequence = meld.kind === 'PURE_SEQUENCE' || meld.kind === 'IMPURE_SEQUENCE';
     const newSequenceCount = isSequence ? sequenceCount + 1 : sequenceCount;
     const newHasSet = hasSet || (meld.kind === 'SET');
-    
+
     const meldResult = search(
       cardIndex + 1,
       newUsedMask,
@@ -241,7 +241,7 @@ function search(
       wildRank,
       memo
     );
-    
+
     if (meldResult.deadwood < bestResult.deadwood) {
       bestResult = {
         deadwood: meldResult.deadwood,
@@ -258,7 +258,7 @@ function search(
       }
     }
   }
-  
+
   memo.set(memoKey, bestResult);
   return bestResult;
 }
@@ -283,9 +283,7 @@ function packMemoKey(
   );
 }
 
-/**
- * Checks if list a is lexicographically smaller than list b.
- */
+
 function isLexSmaller(a: readonly number[], b: readonly number[]): boolean {
   const minLen = Math.min(a.length, b.length);
   for (let i = 0; i < minLen; i++) {
@@ -297,24 +295,16 @@ function isLexSmaller(a: readonly number[], b: readonly number[]): boolean {
   return a.length < b.length;
 }
 
-/**
- * Returns the deadwood value for a hand.
- */
 export function deadwood(cards: readonly Card[], wildRank: number): number {
   return bestPartition(cards, wildRank).deadwood;
 }
 
-/**
- * Returns the hand score (capped at MAX_HAND_SCORE).
- */
+
 export function handScore(cards: readonly Card[], wildRank: number): number {
   return Math.min(MAX_HAND_SCORE, deadwood(cards, wildRank));
 }
 
-/**
- * Finds the best card to discard from a 14-card hand.
- * Returns the card to discard, resulting deadwood, partition, and remaining cards.
- */
+
 export function bestDiscard(
   cards: readonly Card[],
   wildRank: number
@@ -326,44 +316,48 @@ export function bestDiscard(
 } {
   // Sort cards by id first
   const sortedCards = [...cards].sort(compareCardIds);
-  
+
   if (sortedCards.length !== 14) {
     throw new Error(`bestDiscard requires exactly 14 cards, got ${sortedCards.length}`);
   }
-  
+
   // For each candidate card to discard, calculate resulting deadwood
   let bestCard = sortedCards[0]!;
   let bestDw = Infinity;
   let bestPartitionResult: Partition | null = null;
-  
+
   for (let i = 0; i < sortedCards.length; i++) {
     const candidate = sortedCards[i];
     if (!candidate) continue;
-    
+
     // Remove candidate and partition the remaining 13
     const remaining = sortedCards.filter((_, idx) => idx !== i);
     const partition = bestPartition(remaining, wildRank);
-    
+
     if (partition.deadwood < bestDw) {
       bestCard = candidate;
       bestDw = partition.deadwood;
       bestPartitionResult = partition;
     } else if (partition.deadwood === bestDw) {
       // Tie-break: prefer higher points, then lower card id
-      if (candidate.points > bestCard.points) {
+      // Derive points from wildRank for consistency
+      const candidatePoints = candidate.isPrintedJoker ? 0 : candidate.rank === wildRank ? 0 : (candidate.rank === 1 || candidate.rank >= 10 ? 10 : candidate.rank);
+      const bestCardPoints = bestCard.isPrintedJoker ? 0 : bestCard.rank === wildRank ? 0 : (bestCard.rank === 1 || bestCard.rank >= 10 ? 10 : bestCard.rank);
+
+      if (candidatePoints > bestCardPoints) {
         bestCard = candidate;
         bestDw = partition.deadwood;
         bestPartitionResult = partition;
-      } else if (candidate.points === bestCard.points && compareCardIds(candidate, bestCard) < 0) {
+      } else if (candidatePoints === bestCardPoints && compareCardIds(candidate, bestCard) < 0) {
         bestCard = candidate;
         bestDw = partition.deadwood;
         bestPartitionResult = partition;
       }
     }
   }
-  
+
   const rest = sortedCards.filter((c) => c.id !== bestCard.id);
-  
+
   return {
     card: bestCard,
     deadwood: bestDw,
