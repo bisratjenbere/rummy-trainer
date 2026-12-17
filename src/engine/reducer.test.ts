@@ -107,7 +107,7 @@ describe("reduce - DRAW actions", () => {
     expect(result.state.drawnCard).toEqual(topCard);
     expect(result.state.phase).toBe("DISCARD");
     expect(result.state.discardPile.length).toBe(0);
-    expect(result.state.humanPickedFromDiscardHistory).toContain(topCard.id);
+    expect(result.state.humanPickedFromDiscardHistory.map(c => c.id)).toContain(topCard.id);
   });
 
   it("DRAW_DECK when phase is not DRAW: returns error", () => {
@@ -206,7 +206,7 @@ describe("reduce - DISCARD action", () => {
     expect(result.state.currentPlayer).toBe("ai");
     expect(result.state.phase).toBe("DRAW");
     expect(result.state.turnCount).toBe(1);
-    expect(result.state.humanDiscardedHistory).toContain(drawnCard.id);
+    expect(result.state.humanDiscardedHistory.map(c => c.id)).toContain(drawnCard.id);
   });
 
   it("DISCARD with cardId: discards named card, drawnCard takes its place", () => {
@@ -225,7 +225,7 @@ describe("reduce - DISCARD action", () => {
     expect(result.state.humanSlots[1]![1]).toEqual(drawnCard);
     expect(result.state.discardPile[result.state.discardPile.length - 1]).toEqual(targetCard);
     expect(result.state.drawnCard).toBeNull();
-    expect(result.state.humanDiscardedHistory).toContain(targetCard.id);
+    expect(result.state.humanDiscardedHistory.map(c => c.id)).toContain(targetCard.id);
   });
 
   it("DISCARD after AI discard: increments turnCount", () => {

@@ -153,6 +153,8 @@ describe("types", () => {
       drawnCard: null,
       humanDiscardedHistory: [],
       humanPickedFromDiscardHistory: [],
+      aiDiscardedHistory: [],
+      aiPickedFromDiscardHistory: [],
       aiState: { tellLog: [] },
       result: null,
     };
@@ -221,6 +223,8 @@ describe("types", () => {
       drawnCard: null,
       humanDiscardedHistory: [],
       humanPickedFromDiscardHistory: [],
+      aiDiscardedHistory: [],
+      aiPickedFromDiscardHistory: [],
       aiState: { tellLog: [] },
       result: null,
     };

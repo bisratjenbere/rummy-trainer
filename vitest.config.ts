@@ -9,7 +9,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary"],
       include: ["src/engine/**/*.ts"],
-      exclude: ["src/engine/**/*.test.ts", "src/engine/__fixtures__/**"],
+      exclude: ["src/engine/**/*.test.ts", "src/engine/__fixtures__/**", "src/engine/__tests__/helpers/**"],
       thresholds: {
         lines: 90,
         branches: 90,

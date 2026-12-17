@@ -74,6 +74,8 @@ export function createInitialState(
     reshuffleCount: 0,
     humanDiscardedHistory: [],
     humanPickedFromDiscardHistory: [],
+    aiDiscardedHistory: [],
+    aiPickedFromDiscardHistory: [],
     aiState: {
       tellLog: [],
     },
@@ -230,19 +232,23 @@ function handleDrawDiscard(
   );
 
   let newHumanPickedHistory = state.humanPickedFromDiscardHistory;
+  let newAiPickedHistory = state.aiPickedFromDiscardHistory;
   let newTellLog = state.aiState.tellLog;
 
   if (state.currentPlayer === "human") {
-    newHumanPickedHistory = [...newHumanPickedHistory, topCard.id];
-  } else if (action.reason) {
-    const tellEvent: TellEvent = {
-      turn: state.turnCount,
-      type: "PICK",
-      cardId: topCard.id,
-      reason: action.reason,
-      reasonVisible: false,
-    };
-    newTellLog = [...newTellLog, tellEvent];
+    newHumanPickedHistory = [...newHumanPickedHistory, topCard];
+  } else {
+    newAiPickedHistory = [...newAiPickedHistory, topCard];
+    if (action.reason) {
+      const tellEvent: TellEvent = {
+        turn: state.turnCount,
+        type: "PICK",
+        cardId: topCard.id,
+        reason: action.reason,
+        reasonVisible: false,
+      };
+      newTellLog = [...newTellLog, tellEvent];
+    }
   }
 
   return {
@@ -253,6 +259,7 @@ function handleDrawDiscard(
       drawnCard: topCard,
       phase: "DISCARD",
       humanPickedFromDiscardHistory: newHumanPickedHistory,
+      aiPickedFromDiscardHistory: newAiPickedHistory,
       aiState: {
         ...state.aiState,
         tellLog: newTellLog,
@@ -402,19 +409,23 @@ function handleDiscard(
   const newDiscardPile = [...state.discardPile, cardToDiscard];
 
   let newHumanDiscardedHistory = state.humanDiscardedHistory;
+  let newAiDiscardedHistory = state.aiDiscardedHistory;
   let newTellLog = state.aiState.tellLog;
 
   if (state.currentPlayer === "human") {
-    newHumanDiscardedHistory = [...newHumanDiscardedHistory, cardToDiscard.id];
-  } else if (action.reason) {
-    const tellEvent: TellEvent = {
-      turn: state.turnCount,
-      type: "DISCARD",
-      cardId: cardToDiscard.id,
-      reason: action.reason,
-      reasonVisible: false,
-    };
-    newTellLog = [...newTellLog, tellEvent];
+    newHumanDiscardedHistory = [...newHumanDiscardedHistory, cardToDiscard];
+  } else {
+    newAiDiscardedHistory = [...newAiDiscardedHistory, cardToDiscard];
+    if (action.reason) {
+      const tellEvent: TellEvent = {
+        turn: state.turnCount,
+        type: "DISCARD",
+        cardId: cardToDiscard.id,
+        reason: action.reason,
+        reasonVisible: false,
+      };
+      newTellLog = [...newTellLog, tellEvent];
+    }
   }
 
   const nextPlayer: Player = state.currentPlayer === "human" ? "ai" : "human";
@@ -433,6 +444,7 @@ function handleDiscard(
       currentPlayer: nextPlayer,
       turnCount: newTurnCount,
       humanDiscardedHistory: newHumanDiscardedHistory,
+      aiDiscardedHistory: newAiDiscardedHistory,
       aiState: {
         ...state.aiState,
         tellLog: newTellLog,
@@ -551,16 +563,34 @@ function handleDeclare(
     declarationResult
   );
 
+  // Find the finishing card object
+  let finishingCard: Card;
+  if (declarer === "human") {
+    const allCards = [...state.humanSlots.flat(), state.drawnCard];
+    finishingCard = allCards.find((c) => c.id === finishingCardId)!;
+  } else {
+    const allCards = [...state.aiHand, state.drawnCard];
+    finishingCard = allCards.find((c) => c.id === finishingCardId)!;
+  }
+
+  let newHumanDiscardedHistory = state.humanDiscardedHistory;
+  let newAiDiscardedHistory = state.aiDiscardedHistory;
   let newTellLog = state.aiState.tellLog;
-  if (declarer === "ai" && action.reason) {
-    const tellEvent: TellEvent = {
-      turn: state.turnCount,
-      type: "DECLARE",
-      cardId: finishingCardId,
-      reason: action.reason,
-      reasonVisible: false,
-    };
-    newTellLog = [...newTellLog, tellEvent];
+
+  if (declarer === "human") {
+    newHumanDiscardedHistory = [...newHumanDiscardedHistory, finishingCard];
+  } else {
+    newAiDiscardedHistory = [...newAiDiscardedHistory, finishingCard];
+    if (action.reason) {
+      const tellEvent: TellEvent = {
+        turn: state.turnCount,
+        type: "DECLARE",
+        cardId: finishingCardId,
+        reason: action.reason,
+        reasonVisible: false,
+      };
+      newTellLog = [...newTellLog, tellEvent];
+    }
   }
 
   return {
@@ -568,6 +598,8 @@ function handleDeclare(
     state: {
       ...state,
       result,
+      humanDiscardedHistory: newHumanDiscardedHistory,
+      aiDiscardedHistory: newAiDiscardedHistory,
       aiState: {
         ...state.aiState,
         tellLog: newTellLog,
