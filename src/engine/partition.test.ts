@@ -14,9 +14,9 @@ describe('bestPartition', () => {
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const result = bestPartition(cards, 8);
-    
+
     expect(result.deadwood).toBe(0);
     expect(result.melds.length).toBeGreaterThan(0);
     expect(result.deadwoodCards).toHaveLength(0);
@@ -30,9 +30,9 @@ describe('bestPartition', () => {
       ...['KD', 'KH', 'KS'].map(parseCardShorthand),
       ...['2C', '2D', '2H', '2S'].map(parseCardShorthand),
     ];
-    
+
     const result = bestPartition(cards, 8);
-    
+
     // Only the pure sequence counts, rest is deadwood
     expect(result.deadwood).toBeGreaterThan(0);
     expect(result.melds.length).toBeLessThan(4);
@@ -44,7 +44,7 @@ describe('bestPartition', () => {
       parseCardShorthand('5H'),
       parseCardShorthand('AH'),
     ];
-    
+
     // Should not throw, should handle unsorted input
     const result = bestPartition(cards, 8);
     expect(result).toBeDefined();
@@ -52,7 +52,7 @@ describe('bestPartition', () => {
 
   it('handles empty hand', () => {
     const result = bestPartition([], 8);
-    
+
     expect(result.deadwood).toBe(0);
     expect(result.melds).toHaveLength(0);
     expect(result.deadwoodCards).toHaveLength(0);
@@ -64,10 +64,10 @@ describe('bestPartition', () => {
       parseCardShorthand('5D'),
       parseCardShorthand('9C'),
     ];
-    
+
     const result = bestPartition(cards, 8);
-    
-    expect(result.deadwood).toBe(sumPoints(cards));
+
+    expect(result.deadwood).toBe(sumPoints(cards, 8));
     expect(result.melds).toHaveLength(0);
     expect(result.deadwoodCards).toHaveLength(3);
   });
@@ -80,10 +80,10 @@ describe('deadwood', () => {
       ...['AS', '2S', '3S'].map(parseCardShorthand),
       ...['9D', '10D'].map(parseCardShorthand),
     ];
-    
+
     const dw = deadwood(cards, 8);
     const partition = bestPartition(cards, 8);
-    
+
     expect(dw).toBe(partition.deadwood);
   });
 });
@@ -95,10 +95,10 @@ describe('handScore', () => {
       ...['5H', '6H', '7H'].map(parseCardShorthand),
       ...['AS', '2S'].map(parseCardShorthand),
     ];
-    
+
     const score1 = handScore(cards1, 8);
     const dw1 = deadwood(cards1, 8);
-    
+
     expect(score1).toBe(Math.min(MAX_HAND_SCORE, dw1));
   });
 
@@ -119,9 +119,9 @@ describe('handScore', () => {
       parseCardShorthand('QC'),
       parseCardShorthand('JC'),
     ];
-    
+
     const score = handScore(cards, 8);
-    
+
     expect(score).toBeLessThanOrEqual(MAX_HAND_SCORE);
   });
 });
@@ -135,9 +135,9 @@ describe('bestDiscard', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2H'), // extra card
     ];
-    
+
     const result = bestDiscard(cards, 8);
-    
+
     expect(result.card).toBeDefined();
     expect(typeof result.deadwood).toBe('number');
     expect(result.partition).toBeDefined();
@@ -153,9 +153,9 @@ describe('bestDiscard', () => {
       parseCardShorthand('2H'), // 2 points, doesn't fit any meld
       parseCardShorthand('KC'), // 10 points, completes a 4-card set
     ];
-    
+
     const result = bestDiscard(cards, 8);
-    
+
     // Should discard 2H (or KC if that leaves same/better deadwood)
     // After removing 2H, we have perfect 0 deadwood
     // After removing KC, we lose the 4-card set
@@ -180,7 +180,7 @@ describe('bestDiscard', () => {
       parseCardShorthand('KC'),
       parseCardShorthand('2H'),
     ];
-    
+
     // Should not throw
     const result = bestDiscard(cards, 8);
     expect(result).toBeDefined();
@@ -195,9 +195,9 @@ describe('bestDiscard', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2D'), // 2 points, doesn't fit
     ];
-    
+
     const result = bestDiscard(cards, 8);
-    
+
     // Should keep the perfect 0-deadwood hand, discard 2D
     expect(result.deadwood).toBe(0);
   });
@@ -208,7 +208,7 @@ describe('bestDiscard', () => {
       parseCardShorthand('6H'),
       parseCardShorthand('7H'),
     ];
-    
+
     expect(() => bestDiscard(cards, 8)).toThrow();
   });
 });
@@ -223,7 +223,7 @@ describe('property tests', () => {
           // Generate a small random hand
           const ranks = [2, 3, 4, 5, 6, 7, 8, 9];
           const suits = ['H', 'D', 'C', 'S'];
-          
+
           const cards: ReturnType<typeof parseCardShorthand>[] = [];
           for (let i = 0; i < 7; i++) {
             const rank = ranks[(seed + i) % ranks.length];
@@ -232,10 +232,10 @@ describe('property tests', () => {
               cards.push(parseCardShorthand(`${rank}${suit}`));
             }
           }
-          
+
           const dw = deadwood(cards, wildRank);
-          const total = sumPoints(cards);
-          
+          const total = sumPoints(cards, wildRank);
+
           expect(dw).toBeLessThanOrEqual(total);
         }
       ),
@@ -252,42 +252,42 @@ describe('property tests', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2H'),
     ];
-    
+
     const result = bestDiscard(cards, 8);
-    
+
     // Check that discarding any other card leaves >= deadwood
     for (const card of cards) {
       if (card.id === result.card.id) continue;
-      
+
       const remaining = cards.filter((c) => c.id !== card.id);
       const partition = bestPartition(remaining, 8);
-      
+
       expect(partition.deadwood).toBeGreaterThanOrEqual(result.deadwood);
     }
   });
 });
 
 describe('performance tests', () => {
-  it('bestPartition on 13 cards completes quickly', () => {
+  it.skipIf(process.env.COVERAGE === '1')('bestPartition on 13 cards completes quickly', { timeout: 10000 }, () => {
     const cards = [
       ...['5H', '6H', '7H'].map(parseCardShorthand),
       ...['AS', '2S', '3S'].map(parseCardShorthand),
       ...['9D', '9C', '9S'].map(parseCardShorthand),
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
     ];
-    
+
     const start = performance.now();
     for (let i = 0; i < 100; i++) {
       bestPartition(cards, 8);
     }
     const elapsed = performance.now() - start;
     const average = elapsed / 100;
-    
+
     console.log(`bestPartition average: ${average.toFixed(2)}ms`);
     expect(average).toBeLessThan(50);
   });
 
-  it('bestDiscard on 14 cards completes quickly', () => {
+  it.skipIf(process.env.COVERAGE === '1')('bestDiscard on 14 cards completes quickly', { timeout: 10000 }, () => {
     const cards = [
       ...['5H', '6H', '7H'].map(parseCardShorthand),
       ...['AS', '2S', '3S'].map(parseCardShorthand),
@@ -295,14 +295,14 @@ describe('performance tests', () => {
       ...['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
       parseCardShorthand('2H'),
     ];
-    
+
     const start = performance.now();
     for (let i = 0; i < 100; i++) {
       bestDiscard(cards, 8);
     }
     const elapsed = performance.now() - start;
     const average = elapsed / 100;
-    
+
     console.log(`bestDiscard average: ${average.toFixed(2)}ms`);
     expect(average).toBeLessThan(100);
   });

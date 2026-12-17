@@ -421,6 +421,23 @@ describe("reduce - determinism", () => {
 
     expect(s1).toEqual(s2);
   });
+
+  it('DECLARE with invalid cardId returns CARD_NOT_FOUND', () => {
+    let state = createInitialState(100);
+
+    // Progress to DISCARD phase
+    let result = reduce(state, { type: 'DRAW_DECK' });
+    if (!result.ok) throw new Error('DRAW_DECK failed');
+    state = result.state;
+
+    // Try to declare with non-existent card
+    result = reduce(state, { type: 'DECLARE', cardId: 'nonexistent_card_id' });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe('CARD_NOT_FOUND');
+    }
+  });
 });
 
 describe("reduce - card count invariant", () => {

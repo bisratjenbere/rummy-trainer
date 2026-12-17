@@ -1,0 +1,41 @@
+---
+trigger: Post Task Execution
+---
+
+You just completed a spec task. Follow `.kiro/steering/git-workflow.md`:
+
+1. **Run quality gates** in order:
+   - `pnpm typecheck`
+   - `pnpm lint`
+   - `pnpm test`
+
+2. **If all three pass:**
+   - Stage the files you created or modified for this task (use `git add <files>`)
+   - Commit with a conventional message:
+     ```
+     type(scope): task N - title
+     
+     Satisfies: Requirement X, Y, Z
+     
+     [Brief description of what was implemented]
+     ```
+   - Use the correct type: `feat`, `test`, `fix`, `refactor`, `docs`, `chore`, `perf`
+   - Use the correct scope: `engine`, `ai`, `coach`, `components`, `app`, `drills`, `spec`, `steering`
+   - Include all requirement numbers satisfied by this task
+   - Report: "✓ Task N committed: [commit message first line]"
+
+3. **If any gate fails:**
+   - DO NOT commit
+   - Report which gate(s) failed and show the errors
+   - Fix the issues before proceeding
+
+**Never:**
+- Push (I push manually)
+- Use `git reset --hard`, `git rebase`, or `git commit --amend`
+- Stage `.env*` files or `.kiro/settings/`
+
+**Example commit:**
+```bash
+git add src/engine/cards.ts src/engine/cards.test.ts
+git commit -m "feat(engine): task 2 - cards and decks" -m "Satisfies: Requirement 1" -m "Implements createDecks() and applyWildRank() with correct card ids, points, and wild joker flags."
+```

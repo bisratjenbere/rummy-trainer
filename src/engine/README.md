@@ -1,313 +1,384 @@
-# Rummy Engine
+# Rummy Trainer Engine API
 
-Headless rule engine for 13-Card Rummy (3+3+3+4) with deterministic game logic, optimized deadwood calculation, and AI pattern primitives.
+Pure TypeScript rule engine for 13-Card Rummy (3+3+3+4). No UI, no AI, no coach - just the rules.
 
-## Overview
-
-This engine implements the complete rule set for 13-card Rummy with two 52-card decks plus 2 printed jokers (106 cards total). All game logic is pure TypeScript with no React, Next.js, or non-deterministic functions. Games are fully reproducible from a seed.
-
-For complete rule details, see [rummy-rules.md](../../.kiro/steering/rummy-rules.md).
-
-## Public API
-
-### Cards and Decks
-
-#### `createDecks(): readonly Card[]`
-Creates 106 cards (2 decks × 52 suited cards + 2 printed jokers).
-
-```typescript
-import { createDecks, applyWildRank } from './cards';
-
-const cards = createDecks();
-console.log(cards.length); // 106
-
-const withWildRank = applyWildRank(cards, 7);
-// All 7s now have isWildJoker: true, points: 0
-```
-
-#### `applyWildRank(cards, wildRank): readonly Card[]`
-Sets wild joker flags and updates points for cards matching the wild rank.
+All behavior is defined in `.kiro/steering/rummy-rules.md`. If this file and rummy-rules.md disagree, rummy-rules.md wins.
 
 ---
 
-### Random Number Generation
+## Cards and Decks
 
-#### `createRng(seed): Rng`
-Creates a deterministic PRNG using Mulberry32.
+### `createDecks(): readonly Card[]`
 
-```typescript
-import { createRng, shuffle } from './rng';
+Creates a full double deck of 106 cards (2 × 52 suited cards + 2 printed jokers).
 
-const rng = createRng(12345);
-const cards = createDecks();
-const shuffled = shuffle(cards, rng);
+```ts
+const deck = createDecks();
+console.log(deck.length); // 106
+console.log(deck[0]); 
+// { id: 'deck1_hearts_1', deck: 1, suit: 'hearts', rank: 1, points: 10, 
+//   isPrintedJoker: false, isWildJoker: false }
 ```
 
-#### `shuffle<T>(items, rng): readonly T[]`
-Fisher-Yates shuffle using seeded RNG.
+### `applyWildRank(cards: readonly Card[], wildRank: number): readonly Card[]`
 
----
+Sets `isWildJoker: true` and `points: 0` on every non-printed card whose rank equals `wildRank`. Returns a new array.
 
-### Meld Validation
-
-#### `isPureSequence(cards, wildRank): boolean`
-Checks if cards form a pure sequence (all natural, same suit, consecutive ranks).
-
-```typescript
-import { isPureSequence } from './meld-validators';
-import { parseCardShorthand } from './meld-validators';
-
-const cards = ['5H', '6H', '7H'].map(parseCardShorthand);
-console.log(isPureSequence(cards, 8)); // true
-```
-
-#### `isImpureSequence(cards, wildRank): boolean`
-Checks if cards form an impure sequence (at least one joker substitutes).
-
-#### `isSet(cards, wildRank): boolean`
-Checks if cards form a set (same rank, distinct suits).
-
----
-
-### Meld Classification
-
-#### `classifyMeld(cards, wildRank): MeldClassification`
-Classifies a meld with player-favoured precedence: PURE_SEQUENCE > IMPURE_SEQUENCE > SET > INVALID.
-
-```typescript
-import { classifyMeld } from './classify';
-
-const cards = ['5H', '6H', '7H'].map(parseCardShorthand);
-const result = classifyMeld(cards, 8);
-console.log(result.kind); // "PURE_SEQUENCE"
-console.log(result.naturalCount); // 3
-console.log(result.jokerCount); // 0
+```ts
+let deck = createDecks();
+deck = applyWildRank(deck, 7); // All 7s are now wild
+const sevenH = deck.find(c => c.rank === 7 && c.suit === 'hearts');
+console.log(sevenH?.isWildJoker); // true
+console.log(sevenH?.points); // 0
 ```
 
 ---
 
-### Declaration Validation
+## Randomness
 
-#### `evaluateDeclaration(slots, wildRank): DeclarationResult`
-Evaluates whether slot arrangement is a valid declaration.
+### `createRng(seed: number): RNG`
 
-```typescript
-import { evaluateDeclaration, canDeclare } from './declaration';
+Creates a seeded random number generator. Same seed produces the same sequence.
 
-const slots = [
-  ['5H', '6H', '7H'].map(parseCardShorthand),
-  ['AS', '2S', '3S'].map(parseCardShorthand),
-  ['9D', '9C', '9S'].map(parseCardShorthand),
-  ['KD', 'KH', 'KS', 'KC'].map(parseCardShorthand),
+```ts
+const rng1 = createRng(42);
+const rng2 = createRng(42);
+console.log(rng1.next()); // 0.374...
+console.log(rng2.next()); // 0.374... (identical)
+```
+
+### `shuffle<T>(items: readonly T[], rng: RNG): readonly T[]`
+
+Returns a new array with items in random order. Deterministic for a given seed.
+
+```ts
+const rng = createRng(123);
+const deck = createDecks();
+const shuffled = shuffle(deck, rng);
+console.log(shuffled.length); // 106 (permutation)
+```
+
+---
+
+## Meld Validation
+
+### `isPureSequence(cards: readonly Card[], wildRank: number): boolean`
+
+Returns `true` if cards form a pure sequence: 3 or 4 same-suit natural cards with consecutive ranks. Ace can be low (1) or high (14), no wrap.
+
+```ts
+const cards = [
+  { rank: 5, suit: 'hearts', ... },
+  { rank: 6, suit: 'hearts', ... },
+  { rank: 7, suit: 'hearts', ... },
 ];
+console.log(isPureSequence(cards, 8)); // true
 
+const wrap = [
+  { rank: 13, suit: 'hearts', ... }, // King
+  { rank: 1, suit: 'hearts', ... },  // Ace
+  { rank: 2, suit: 'hearts', ... },
+];
+console.log(isPureSequence(wrap, 8)); // false (no wrap-around)
+```
+
+### `isImpureSequence(cards: readonly Card[], wildRank: number): boolean`
+
+Returns `true` if cards form a valid sequence only because one or more jokers substitute. Mutual exclusive with pure sequences.
+
+```ts
+const cards = [
+  { rank: 5, suit: 'hearts', ... },
+  { rank: 0, suit: 'joker', isPrintedJoker: true, ... }, // substitutes for 6
+  { rank: 7, suit: 'hearts', ... },
+];
+console.log(isImpureSequence(cards, 8)); // true
+console.log(isPureSequence(cards, 8)); // false (mutually exclusive)
+```
+
+### `isSet(cards: readonly Card[], wildRank: number): boolean`
+
+Returns `true` if cards form a valid set: 3 or 4 cards with the same rank and distinct suits (jokers can fill).
+
+```ts
+const cards = [
+  { rank: 9, suit: 'hearts', ... },
+  { rank: 9, suit: 'spades', ... },
+  { rank: 9, suit: 'diamonds', ... },
+];
+console.log(isSet(cards, 8)); // true
+
+const duplicate = [
+  { rank: 9, suit: 'hearts', deck: 1, ... },
+  { rank: 9, suit: 'hearts', deck: 2, ... }, // duplicate suit
+  { rank: 9, suit: 'spades', ... },
+];
+console.log(isSet(duplicate, 8)); // false
+```
+
+### `classifyMeld(cards: readonly Card[], wildRank: number): MeldClassification`
+
+Returns `{ kind, naturalCount, jokerCount }` where `kind` is one of `PURE_SEQUENCE`, `IMPURE_SEQUENCE`, `SET`, `INVALID`. Applies precedence rule when multiple kinds could apply.
+
+```ts
+const cards = [
+  { rank: 9, suit: 'hearts', ... },
+  { rank: 0, suit: 'joker', isPrintedJoker: true, ... },
+  { rank: 0, suit: 'joker', isPrintedJoker: true, ... },
+];
+const result = classifyMeld(cards, 8);
+console.log(result.kind); // 'IMPURE_SEQUENCE' (precedence over SET)
+console.log(result.naturalCount); // 1
+console.log(result.jokerCount); // 2
+```
+
+---
+
+## Declaration
+
+### `evaluateDeclaration(slots: readonly (readonly Card[])[], wildRank: number): DeclarationResult`
+
+Returns `{ valid: true }` or `{ valid: false, reasons: Reason[] }`. Checks slot sizes [3,3,3,4], every slot is a valid meld, at least one pure sequence, at least two sequences.
+
+```ts
+const slots = [
+  [{ rank: 5, suit: 'hearts', ... }, { rank: 6, suit: 'hearts', ... }, { rank: 7, suit: 'hearts', ... }], // pure seq
+  [{ rank: 1, suit: 'spades', ... }, { rank: 2, suit: 'spades', ... }, { rank: 3, suit: 'spades', ... }], // pure seq
+  [{ rank: 9, suit: 'diamonds', ... }, { rank: 9, suit: 'clubs', ... }, { rank: 9, suit: 'spades', ... }], // set
+  [{ rank: 13, suit: 'diamonds', ... }, { rank: 13, suit: 'hearts', ... }, { rank: 13, suit: 'spades', ... }, { rank: 0, suit: 'joker', ... }], // set with joker
+];
 const result = evaluateDeclaration(slots, 8);
 console.log(result.valid); // true
-
-console.log(canDeclare(slots, 8)); // true
 ```
 
-#### `canDeclare(slots, wildRank): boolean`
-Shorthand for `evaluateDeclaration(...).valid`.
+### `canDeclare(slots: readonly (readonly Card[])[], wildRank: number): boolean`
 
----
+Returns `true` if `evaluateDeclaration(...).valid` is `true`.
 
-### Deadwood and Partitioning
-
-#### `bestPartition(cards, wildRank): Partition`
-Finds optimal partition of cards into melds, minimizing deadwood.
-
-```typescript
-import { bestPartition, deadwood, handScore } from './partition';
-
-const cards = [...]; // 13 cards
-const partition = bestPartition(cards, 8);
-console.log(partition.melds); // Array of valid melds
-console.log(partition.deadwood); // Points not in melds
-
-console.log(deadwood(cards, 8)); // Same as partition.deadwood
-console.log(handScore(cards, 8)); // min(80, deadwood)
-```
-
-#### `deadwood(cards, wildRank): number`
-Returns deadwood value for a hand.
-
-#### `handScore(cards, wildRank): number`
-Returns hand score, capped at 80.
-
-#### `bestDiscard(cards, wildRank): { card, deadwood, partition, rest }`
-Finds the best card to discard from a 14-card hand.
-
-```typescript
-import { bestDiscard } from './partition';
-
-const cards = [...]; // 14 cards
-const result = bestDiscard(cards, 8);
-console.log(result.card); // Card to discard
-console.log(result.deadwood); // Resulting deadwood after discard
-console.log(result.rest); // Remaining 13 cards
+```ts
+console.log(canDeclare(validSlots, 8)); // true
+console.log(canDeclare(invalidSlots, 8)); // false
 ```
 
 ---
 
-### Round Scoring
+## Deadwood and Partitioning
 
-#### `scoreRound(declarer, declarerHand, opponentHand, wildRank, declarationResult): RoundResult`
-Calculates round scores based on declaration validity.
+### `deadwood(cards: readonly Card[], wildRank: number): number`
 
-```typescript
-import { scoreRound } from './scoring';
+Returns the minimum points left outside a *countable* meld set. Uncapped.
 
-const result = scoreRound(
-  'human',
-  declarerHand,
-  opponentHand,
-  8,
-  declarationResult
-);
+```ts
+const hand = [
+  // 5H 6H 7H (pure seq, 0 points)
+  // 2C (deadwood, 2 points)
+];
+console.log(deadwood(hand, 8)); // 2
+```
 
-console.log(result.winner); // 'human' or 'ai'
-console.log(result.humanScore); // 0 or 80 depending on outcome
-console.log(result.aiScore);
+### `handScore(cards: readonly Card[], wildRank: number): number`
+
+Returns `min(80, deadwood(cards, wildRank))`.
+
+```ts
+const hand = /* 13 cards with 85 deadwood */;
+console.log(handScore(hand, 8)); // 80 (capped)
+```
+
+### `bestPartition(cards: readonly Card[], wildRank: number): PartitionResult`
+
+Returns `{ melds, deadwoodCards, deadwood }` with the optimal grouping. Sorts input by id first.
+
+```ts
+const hand = /* 13 cards */;
+const result = bestPartition(hand, 8);
+console.log(result.melds.length); // e.g. 3 (three valid melds)
+console.log(result.deadwood); // e.g. 4
+```
+
+### `bestDiscard(cards: readonly Card[], wildRank: number): DiscardResult`
+
+Returns `{ card, deadwood, partition, rest }` where removing `card` leaves the lowest deadwood. If multiple cards tie, prefers higher points, then lower id. Expects exactly 14 cards.
+
+```ts
+const hand14 = /* 14 cards */;
+const result = bestDiscard(hand14, 8);
+console.log(result.card.id); // 'deck1_clubs_4' (best discard)
+console.log(result.deadwood); // 0 (declaring hand after discard)
 ```
 
 ---
 
-### Auto-Arrange
+## Auto-arrange
 
-#### `arrangeHand(cards, wildRank): ArrangedHand`
-Intelligently arranges 13 or 14 cards into 4 slots [3,3,3,4].
+### `arrangeHand(cards: readonly Card[], wildRank: number): ArrangeResult`
 
-```typescript
-import { arrangeHand } from './arrange';
+Returns slots of sizes [3,3,3,4] with 4-melds in slot 3. For 14 cards, also returns `drawnCard` (equals `bestDiscard(...).card`). For 13 cards, returns slots that pass `canDeclare` if possible.
 
-const cards = [...]; // 13 or 14 cards
-const result = arrangeHand(cards, 8);
-console.log(result.slots); // [3, 3, 3, 4] sized slots
-console.log(result.drawnCard); // Present if input had 14 cards
+```ts
+const hand13 = /* 13 cards */;
+const result = arrangeHand(hand13, 8);
+console.log(result.slots.map(s => s.length)); // [3, 3, 3, 4]
+console.log(canDeclare(result.slots, 8)); // true (if hand is declaring)
+
+const hand14 = /* 14 cards */;
+const result14 = arrangeHand(hand14, 8);
+console.log(result14.drawnCard?.id); // 'deck1_clubs_4'
 ```
 
 ---
 
-### Outs and Proximity
+## Scoring
 
-#### `sequenceOuts(cardA, cardB): readonly Card[]`
-Returns deck-1 copies of cards that complete a pure 3-run for a consecutive pair.
+### `scoreRound(declarer: Player, humanHand: readonly Card[], aiHand: readonly Card[], declarationResult: DeclarationResult, wildRank: number): RoundResult`
 
-```typescript
-import { sequenceOuts, countOuts, liveOuts } from './outs';
+Returns `{ winner, scores, declarationReasons }`. Valid declaration: declarer scores 0, opponent scores `handScore(opponent hand)`. Invalid: declarer scores 80, opponent scores 0.
 
-const card5H = parseCardShorthand('5H');
-const card6H = parseCardShorthand('6H');
-const outs = sequenceOuts(card5H, card6H);
-console.log(outs.length); // 2 (4H and 7H)
+```ts
+const result = scoreRound('human', humanHand, aiHand, { valid: true }, 8);
+console.log(result.winner); // 'human'
+console.log(result.scores); // { human: 0, ai: 23 }
+
+const invalid = scoreRound('human', humanHand, aiHand, { valid: false, reasons: [...] }, 8);
+console.log(invalid.scores); // { human: 80, ai: 0 }
 ```
-
-#### `countOuts(hand, wildRank): OutsAnalysis`
-Analyzes a hand for open-ended pairs, edge pairs, and triangles.
-
-```typescript
-const hand = [...];
-const analysis = countOuts(hand, 8);
-console.log(analysis.openEndedPairs); // Pairs with 2 outs
-console.log(analysis.edgePairs); // Pairs with 1 out
-console.log(analysis.triangles); // Open-ended pair + third card
-```
-
-#### `liveOuts(outs, visibleCards): { cards, copies }`
-Calculates how many unseen copies of out cards remain.
-
-```typescript
-const outs = [...];
-const visible = [...]; // Hand + discard + opponent picks
-const live = liveOuts(outs, visible);
-console.log(live.cards); // Distinct cards with unseen copies
-console.log(live.copies); // Total unseen copies
-```
-
-#### `isNearSameSuit(a, b, maxDistance): boolean`
-Checks if two cards are near: same suit, rank distance ≤ maxDistance.
-
-```typescript
-import { isNearSameSuit, isSameRankOtherSuit } from './proximity';
-
-const card5H = parseCardShorthand('5H');
-const card7H = parseCardShorthand('7H');
-console.log(isNearSameSuit(card5H, card7H, 2)); // true
-```
-
-#### `isSameRankOtherSuit(a, b): boolean`
-Checks if two cards have same rank but different suits.
 
 ---
 
-### Utilities
+## Game State and Reducer
 
-#### `compareCardIds(a, b): number`
-Plain comparator for sorting cards by ID.
+### `createInitialState(seed: number, options?: Partial<InitialStateOptions>): GameState`
 
-```typescript
-import { compareCardIds, sumPoints, combinations } from './utils';
+Creates the initial game state: shuffles with `createRng(seed)`, chooses `wildRank` from RNG (unless provided in options), deals 13 to human (slots [3,3,3,4]), 13 to AI (flat), 1 to discard pile (stock has 79), sets `phase: "DRAW"`, `turnCount: 1`, `currentPlayer: "human"`.
 
-const cards = [...];
-const sorted = [...cards].sort(compareCardIds);
+```ts
+const state = createInitialState(42);
+console.log(state.stock.length); // 79
+console.log(state.humanSlots.flat().length); // 13
+console.log(state.aiHand.length); // 13
+console.log(state.discardPile.length); // 1
+console.log(state.wildRank); // 1-13 (from RNG)
 ```
 
-#### `sumPoints(cards): number`
-Calculates total points of cards.
+### `reduce(state: GameState, action: GameAction): ReduceResult`
 
-#### `combinations<T>(items, k): T[][]`
-Generates all k-combinations from an array.
+Applies an action to the state. Returns `{ ok: true, state: newState }` or `{ ok: false, error: EngineErrorCode, state: unchanged }`.
+
+**Actions:**
+- `DRAW_DECK` / `DRAW_DISCARD` (DRAW phase): move card to `drawnCard`, set phase to DISCARD
+- `SWAP { from, to }` (DISCARD phase): exchange two positions
+- `DISCARD { cardId? }` (DISCARD phase): move card to discard pile, pass turn
+- `DECLARE { cardId? }` (DISCARD phase): evaluate declaration, score, end game
+
+```ts
+let state = createInitialState(42);
+let result = reduce(state, { type: 'DRAW_DECK' });
+if (result.ok) state = result.state;
+
+result = reduce(state, { type: 'DISCARD' }); // discards drawnCard
+if (result.ok) state = result.state;
+```
+
+---
+
+## Pattern Primitives
+
+### `sequenceOuts(cardA: Card, cardB: Card): readonly Card[]`
+
+Returns deck-1 copies of distinct cards that complete a pure 3-run from a same-suit consecutive pair.
+
+```ts
+const c5H = { rank: 5, suit: 'hearts', ... };
+const c6H = { rank: 6, suit: 'hearts', ... };
+const outs = sequenceOuts(c5H, c6H);
+console.log(outs.map(c => c.rank)); // [4, 7] (4H and 7H)
+
+const cAH = { rank: 1, suit: 'hearts', ... };
+const c2H = { rank: 2, suit: 'hearts', ... };
+const outs2 = sequenceOuts(cAH, c2H);
+console.log(outs2.map(c => c.rank)); // [3] (edge pair, 1 out)
+```
+
+### `countOuts(hand: readonly Card[], wildRank: number): OutsAnalysis`
+
+Returns `{ openEndedPairs, edgePairs, triangles }`. Filters out printed jokers and wild-rank cards. Triangles have exactly 4 outs (2 sequence + 2 set).
+
+```ts
+const hand = [
+  { rank: 6, suit: 'hearts', ... },
+  { rank: 7, suit: 'hearts', ... },
+  { rank: 6, suit: 'spades', ... },
+];
+const result = countOuts(hand, 8);
+console.log(result.triangles.length); // 1
+console.log(result.triangles[0]?.outs.length); // 4 (5H, 8H, 6D, 6C)
+```
+
+### `liveOuts(outs: readonly Card[], visibleCards: readonly Card[]): { cards: number; copies: number }`
+
+Returns the number of distinct out cards with unseen copies (`cards`) and the total unseen copies (`copies`). Visible = own hand + discard pile + opponent's picked cards.
+
+```ts
+const outs = [/* 4H, 7H */];
+const visible = [/* one 4H is visible */];
+const result = liveOuts(outs, visible);
+console.log(result.cards); // 2 (both 4H and 7H have unseen copies)
+console.log(result.copies); // 3 (1 copy of 4H + 2 copies of 7H)
+```
+
+### `isNearSameSuit(a: Card, b: Card, maxDistance: number): boolean`
+
+Returns `true` if both cards share a suit and their rank distance is at most `maxDistance`. Ace counts as 1 or 14 (smaller distance wins). Distance 0 (identical card) counts. Jokers return `false`.
+
+```ts
+const AS = { rank: 1, suit: 'spades', ... };
+const QS = { rank: 12, suit: 'spades', ... };
+console.log(isNearSameSuit(AS, QS, 2)); // true (Ace as 14: |14-12| = 2)
+
+const KH = { rank: 13, suit: 'hearts', ... };
+const AH = { rank: 1, suit: 'hearts', ... };
+console.log(isNearSameSuit(KH, AH, 1)); // true (Ace as 14: |14-13| = 1)
+```
+
+### `isSameRankOtherSuit(a: Card, b: Card): boolean`
+
+Returns `true` for equal ranks in different suits.
+
+```ts
+const c6H = { rank: 6, suit: 'hearts', ... };
+const c6S = { rank: 6, suit: 'spades', ... };
+console.log(isSameRankOtherSuit(c6H, c6S)); // true
+```
 
 ---
 
 ## Constants
 
-```typescript
-import { 
-  SLOT_SIZES,
-  DECK_COUNT,
-  MIN_NATURAL_CARDS,
-  INVALID_DECLARATION_PENALTY,
-  MAX_HAND_SCORE,
-  MAX_TURNS,
-} from './constants';
+All constants are defined in `src/engine/constants.ts`:
 
-console.log(SLOT_SIZES); // [3, 3, 3, 4]
-console.log(DECK_COUNT); // 2
-console.log(MIN_NATURAL_CARDS); // 1
-console.log(INVALID_DECLARATION_PENALTY); // 80
-console.log(MAX_HAND_SCORE); // 80
-console.log(MAX_TURNS); // 100
+```ts
+export const SLOT_SIZES = [3, 3, 3, 4] as const;
+export const DECK_COUNT = 2;
+export const MIN_NATURAL_CARDS = 1;
+export const INVALID_DECLARATION_PENALTY = 80;
+export const MAX_HAND_SCORE = 80;
+export const MAX_TURNS = 100;
 ```
 
 ---
 
-## Performance
+## Types
 
-- **bestPartition** (13 cards): ~2ms average
-- **bestDiscard** (14 cards): ~26ms average
-- **Full game simulation**: < 100ms
+All types are defined in `src/engine/types.ts`. Key interfaces:
 
-All algorithms use memoization and bitmask optimization for speed.
-
----
-
-## Testing
-
-```bash
-pnpm typecheck  # TypeScript strict mode
-pnpm lint       # ESLint with engine restrictions
-pnpm test       # 217+ tests, 90%+ coverage
-```
+- `Card`: `{ id, deck, suit, rank, points, isPrintedJoker, isWildJoker }`
+- `MeldKind`: `"PURE_SEQUENCE" | "IMPURE_SEQUENCE" | "SET" | "INVALID"`
+- `DeclarationReason`: `"WRONG_SLOT_SIZES" | "INVALID_MELD" | "NO_PURE_SEQUENCE" | "NEED_SECOND_SEQUENCE"`
+- `GameState`: Full game state with stock, discard, hands, slots, phase, turnCount, etc.
+- `GameAction`: Union of `{ type: 'DRAW_DECK' | 'DRAW_DISCARD' | 'SWAP' | 'DISCARD' | 'DECLARE', ... }`
 
 ---
 
-## Architecture
+## Rules Reference
 
-- **Pure functions**: No mutations, no side effects
-- **Deterministic**: Same seed = same game
-- **No external dependencies**: React, Next.js, Math.random, Date.now forbidden in `src/engine`
-- **Type-safe**: Strict TypeScript, no `any`
-
-See [tech.md](../../.kiro/steering/tech.md) for architecture rules.
+For complete rule definitions, fixtures, and examples, see `.kiro/steering/rummy-rules.md`.
