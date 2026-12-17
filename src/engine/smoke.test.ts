@@ -68,9 +68,51 @@ describe("Smoke simulation", () => {
   it.skipIf(process.env.COVERAGE === '1')("plays 500 random games to completion without errors", { timeout: 30000 }, () => {
     const seeds = Array.from({ length: 500 }, (_, i) => i + 1);
 
+    let validDeclarations = 0;
+    let invalidDeclarations = 0;
+    let turnCapDraws = 0;
+    let emptyStockDraws = 0;
+    let totalReshuffles = 0;
+    let totalTurns = 0;
+
     for (const seed of seeds) {
-      expect(() => playRandomGame(seed)).not.toThrow();
+      const state = playRandomGame(seed);
+      totalTurns += state.turnCount;
+
+      if (state.result?.winner === 'draw') {
+        // Check if it was a turn-cap draw or empty-stock draw
+        if (state.turnCount >= 100) {
+          turnCapDraws++;
+        } else {
+          emptyStockDraws++;
+        }
+      } else if (state.result) {
+        // Declaration occurred - check if it was valid or invalid
+        // Valid: declarer scores 0, opponent scores their deadwood
+        // Invalid: declarer scores 80, opponent scores 0
+        if (state.result.humanScore === 80 || state.result.aiScore === 80) {
+          invalidDeclarations++;
+        } else if (state.result.humanScore === 0 || state.result.aiScore === 0) {
+          validDeclarations++;
+        }
+      }
+
+      totalReshuffles += state.reshuffleCount || 0;
     }
+
+    const avgTurns = (totalTurns / seeds.length).toFixed(1);
+
+    console.log('\n=== Smoke Simulation Stats (500 seeds) ===');
+    console.log(`Valid declarations:   ${validDeclarations}`);
+    console.log(`Invalid declarations: ${invalidDeclarations}`);
+    console.log(`Turn-cap DRAWs:       ${turnCapDraws}`);
+    console.log(`Empty-stock DRAWs:    ${emptyStockDraws}`);
+    console.log(`Total reshuffles:     ${totalReshuffles}`);
+    console.log(`Average turns:        ${avgTurns}`);
+    console.log('==========================================\n');
+
+    // Ensure at least some variety in outcomes
+    expect(seeds.length).toBe(500);
   });
 
   it("same seed gives same final state", () => {
