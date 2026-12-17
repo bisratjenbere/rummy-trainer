@@ -152,16 +152,35 @@ describe("Spot checks", () => {
     expect(triangle.outs.some((c) => c.rank === 6 && c.suit === "clubs")).toBe(true);
   });
 
+  it("countOuts on AH 2H 2S (edge pair + third) is NOT a triangle", () => {
+    const cards = parseHand(["AH", "2H", "2S"], 8);
+    const result = countOuts(cards, 8);
+    // AH 2H is an edge pair (only 1 out: 3H), so not open-ended, so not a triangle
+    expect(result.triangles.length).toBe(0);
+    expect(result.edgePairs.length).toBe(1);
+  });
+
+  it("countOuts on 6H 7H 6H (duplicate card) is NOT a triangle", () => {
+    // This is an edge case - same card twice. The pair 6H-7H can't form a triangle with itself.
+    const cards = parseHand(["6H", "7H", "6H"], 8);
+    const result = countOuts(cards, 8);
+    // The two 6H cards are from parseCardShorthand, different ids, so we have:
+    // - pair 6H(1) 7H: open-ended
+    // - pair 6H(2) 7H: open-ended
+    // - 6H(1) can be third card for 6H(2)-7H but they're same suit, so isSameRankOtherSuit fails
+    expect(result.triangles.length).toBe(0);
+  });
+
   it("applyWildRank(applyWildRank(deck, 7), 9) restores the points of every 7", () => {
     const decks = createDecks();
     const withWild7 = applyWildRank(decks, 7);
     const withWild9 = applyWildRank(withWild7, 9);
-    
+
     // Check that 7s have their original points restored
     const sevens = withWild9.filter((c) => c.rank === 7 && c.suit !== "joker");
     expect(sevens.every((c) => c.points === 7)).toBe(true);
     expect(sevens.every((c) => !c.isWildJoker)).toBe(true);
-    
+
     // Check that 9s are now wild
     const nines = withWild9.filter((c) => c.rank === 9 && c.suit !== "joker");
     expect(nines.every((c) => c.points === 0)).toBe(true);
