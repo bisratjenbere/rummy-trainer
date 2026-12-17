@@ -1,5 +1,8 @@
-import type { Card } from './types';
+import type { Card, DiscardOption } from './types';
 import { isNearSameSuit, isSameRankOtherSuit } from './proximity';
+import { compareCardIds } from './utils';
+import { bestPartition } from './partition';
+import { getPoints } from './card-helpers';
 
 /**
  * Count the number of neighboring cards for a given card in a hand.
@@ -59,4 +62,64 @@ export function isolated(card: Card, hand: readonly Card[], wildRank: number): b
   }
 
   return neighbourCount(card, hand, wildRank) === 0;
+}
+
+/**
+ * Compute all discard options for a 14-card hand, sorted by preference.
+ * Each option contains the card to discard, the resulting 13-card rest,
+ * the best partition of that rest, deadwood, points, and neighbor count.
+ * 
+ * Sorting order (total order):
+ * 1. deadwood ascending (lower is better)
+ * 2. points descending (higher is better, removes more deadwood)
+ * 3. neighbourCount ascending (lower is better, isolated cards preferred)
+ * 4. card.id ascending (deterministic tie-breaker)
+ * 
+ * @param cards14 - Exactly 14 cards
+ * @param wildRank - The wild rank (1-13)
+ * @returns Array of 14 DiscardOption objects, sorted by preference
+ * @throws Error if cards14.length !== 14
+ */
+export function discardOptions(cards14: readonly Card[], wildRank: number): DiscardOption[] {
+  if (cards14.length !== 14) {
+    throw new Error('discardOptions requires exactly 14 cards');
+  }
+
+  // Sort cards for deterministic order
+  const sorted = [...cards14].sort(compareCardIds);
+
+  // Build options for each possible discard
+  const options: DiscardOption[] = [];
+
+  for (const card of sorted) {
+    const rest = sorted.filter(d => d.id !== card.id);
+    const partition = bestPartition(rest, wildRank);
+    const deadwood = partition.deadwood;
+    const points = getPoints(card, wildRank);
+    const count = neighbourCount(card, cards14, wildRank);
+
+    options.push({
+      card,
+      rest,
+      partition,
+      deadwood,
+      points,
+      neighbourCount: count,
+    });
+  }
+
+  // Sort by the total order
+  options.sort(compareOptions);
+
+  return options;
+}
+
+/**
+ * Compare two discard options using the total order.
+ */
+function compareOptions(a: DiscardOption, b: DiscardOption): number {
+  if (a.deadwood !== b.deadwood) return a.deadwood - b.deadwood;
+  if (a.points !== b.points) return b.points - a.points; // higher points first
+  if (a.neighbourCount !== b.neighbourCount) return a.neighbourCount - b.neighbourCount;
+  return a.card.id < b.card.id ? -1 : 1; // ids are unique
 }
