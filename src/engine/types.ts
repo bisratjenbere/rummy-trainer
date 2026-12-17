@@ -60,6 +60,15 @@ export interface ArrangedHand {
   readonly drawnCard?: Card; // present when input has 14 cards
 }
 
+export interface DiscardOption {
+  readonly card: Card;
+  readonly rest: readonly Card[];
+  readonly partition: Partition;
+  readonly deadwood: number;
+  readonly points: number;
+  readonly neighbourCount: number;
+}
+
 // ============================================================================
 // RNG
 // ============================================================================
@@ -131,7 +140,8 @@ export type Action =
   | { type: "DRAW_DISCARD"; reason?: string }
   | { type: "SWAP"; positionA: CardPosition; positionB: CardPosition }
   | { type: "DISCARD"; cardId?: string; reason?: string }
-  | { type: "DECLARE"; cardId?: string; reason?: string };
+  | { type: "DECLARE"; cardId?: string; reason?: string }
+  | { type: "AUTO_ARRANGE" };
 
 export type CardPosition =
   | "drawn"
