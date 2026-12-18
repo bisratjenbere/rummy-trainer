@@ -1,19 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import type { AiView, AiProfile } from '../types';
+import type { AiProfile } from '../types';
 import { AI_PROFILES } from '../profiles';
+import { makeAiView } from './__testutils__';
 
 describe('AI Types', () => {
   describe('AiView information barrier', () => {
     it('has no field for opponent hand', () => {
-      const view: AiView = {
-        hand: [],
-        discardPile: [],
-        opponentDiscardedHistory: [],
-        opponentPickedFromDiscardHistory: [],
-        wildRank: 8,
-        turnCount: 1,
-        stockCount: 79,
-      };
+      const view = makeAiView();
 
       const keys = Object.keys(view);
       expect(keys).not.toContain('opponentHand');
@@ -23,15 +16,7 @@ describe('AI Types', () => {
     });
 
     it('has exactly the expected fields', () => {
-      const view: AiView = {
-        hand: [],
-        discardPile: [],
-        opponentDiscardedHistory: [],
-        opponentPickedFromDiscardHistory: [],
-        wildRank: 8,
-        turnCount: 1,
-        stockCount: 79,
-      };
+      const view = makeAiView();
 
       const keys = Object.keys(view).sort();
       const expected = [
@@ -42,6 +27,7 @@ describe('AI Types', () => {
         'wildRank',
         'turnCount',
         'stockCount',
+        'drawnCard',
       ].sort();
 
       expect(keys).toEqual(expected);
@@ -51,7 +37,7 @@ describe('AI Types', () => {
   describe('AI Profiles', () => {
     it('EASY profile has correct values', () => {
       const easy: AiProfile = AI_PROFILES.EASY;
-      
+
       expect(easy.name).toBe('Easy');
       expect(easy.pickThreshold).toBe(15);
       expect(easy.feedPenalty).toBe(0);
@@ -61,7 +47,7 @@ describe('AI Types', () => {
 
     it('NORMAL profile has correct values', () => {
       const normal: AiProfile = AI_PROFILES.NORMAL;
-      
+
       expect(normal.name).toBe('Normal');
       expect(normal.pickThreshold).toBe(10);
       expect(normal.feedPenalty).toBe(5);
@@ -71,7 +57,7 @@ describe('AI Types', () => {
 
     it('HARD profile has correct values', () => {
       const hard: AiProfile = AI_PROFILES.HARD;
-      
+
       expect(hard.name).toBe('Hard');
       expect(hard.pickThreshold).toBe(8);
       expect(hard.feedPenalty).toBe(8);

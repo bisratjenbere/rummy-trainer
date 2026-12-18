@@ -14,6 +14,7 @@ import { arrangeHand } from "./arrange";
 import { evaluateDeclaration } from "./declaration";
 import { scoreRound } from "./scoring";
 import { handScore } from "./partition";
+import { finishingHand as computeFinishingHand } from "./finishing-hand";
 
 /**
  * Creates the initial game state.
@@ -466,87 +467,56 @@ function handleDeclare(
 
   const declarer = state.currentPlayer;
 
-  // Compute finishing hand: (hand + drawnCard) - finishing card
-  let finishingHand: Card[];
-  let finishingCardId: string;
+  // Determine finishing card ID
+  const finishingCardId = action.cardId ?? state.drawnCard.id;
 
-  if (action.cardId) {
-    finishingCardId = action.cardId;
-    if (declarer === "human") {
-      const handCards = state.humanSlots.flat();
-      const allCards = [...handCards, state.drawnCard];
-      const finishingCard = allCards.find((c) => c.id === action.cardId);
-      if (!finishingCard) {
-        return { ok: false, error: "CARD_NOT_FOUND" };
-      }
-      // Apply DISCARD replacement rule: if finishing card is from hand, drawnCard takes its place
-      const isInHand = handCards.some((c) => c.id === action.cardId);
-      if (isInHand) {
-        // Replace the card in hand with drawnCard, then remove drawnCard from finishing hand
-        const newSlots = state.humanSlots.map((slot) =>
-          slot.map((c) => (c.id === action.cardId ? state.drawnCard! : c))
-        ) as [Card[], Card[], Card[], Card[]];
-        finishingHand = newSlots.flat();
-      } else {
-        // Finishing card is drawnCard itself
-        finishingHand = handCards;
-      }
-    } else {
-      // AI
-      const allCards = [...state.aiHand, state.drawnCard];
-      const finishingCard = allCards.find((c) => c.id === action.cardId);
-      if (!finishingCard) {
-        return { ok: false, error: "CARD_NOT_FOUND" };
-      }
-      const isInHand = state.aiHand.some((c) => c.id === action.cardId);
-      if (isInHand) {
-        // Replace card in hand with drawnCard, then finishing hand is the hand
-        finishingHand = state.aiHand.map((c) =>
-          c.id === action.cardId ? state.drawnCard! : c
-        );
-      } else {
-        finishingHand = state.aiHand.slice();
-      }
+  // Compute finishing hand using the shared function
+  let finishingHand: readonly Card[];
+
+  if (declarer === "human") {
+    const handCards = state.humanSlots.flat();
+    // Verify cardId is valid
+    const allCards = [...handCards, state.drawnCard];
+    if (!allCards.some((c) => c.id === finishingCardId)) {
+      return { ok: false, error: "CARD_NOT_FOUND" };
     }
+    // Use shared finishingHand function
+    finishingHand = computeFinishingHand(handCards, state.drawnCard, finishingCardId);
   } else {
-    // No cardId: discard drawnCard
-    finishingCardId = state.drawnCard.id;
-    if (declarer === "human") {
-      finishingHand = state.humanSlots.flat();
-    } else {
-      finishingHand = state.aiHand.slice();
+    // AI seat
+    const allCards = [...state.aiHand, state.drawnCard];
+    if (!allCards.some((c) => c.id === finishingCardId)) {
+      return { ok: false, error: "CARD_NOT_FOUND" };
     }
+    // Use shared finishingHand function
+    finishingHand = computeFinishingHand(state.aiHand, state.drawnCard, finishingCardId);
   }
 
   // Evaluate declaration
   let declarationResult;
   if (declarer === "human") {
-    // Human: evaluate slots as arranged after replacement
-    if (action.cardId) {
-      const handCards = state.humanSlots.flat();
-      const isInHand = handCards.some((c) => c.id === action.cardId);
-      if (isInHand) {
-        const newSlots: [Card[], Card[], Card[], Card[]] = [
-          state.humanSlots[0]!.map((c) => (c.id === action.cardId ? state.drawnCard! : c)),
-          state.humanSlots[1]!.map((c) => (c.id === action.cardId ? state.drawnCard! : c)),
-          state.humanSlots[2]!.map((c) => (c.id === action.cardId ? state.drawnCard! : c)),
-          state.humanSlots[3]!.map((c) => (c.id === action.cardId ? state.drawnCard! : c)),
-        ];
-        declarationResult = evaluateDeclaration(newSlots, state.wildRank);
-      } else {
-        declarationResult = evaluateDeclaration(
-          [state.humanSlots[0]!, state.humanSlots[1]!, state.humanSlots[2]!, state.humanSlots[3]!],
-          state.wildRank
-        );
-      }
+    // Human: evaluate slots after replacing discarded card with drawnCard
+    // Build new slots from finishingHand to match the original slot sizes
+    // This preserves the user's arrangement (or AUTO_ARRANGE result)
+    const isInHand = state.humanSlots.flat().some((c) => c.id === finishingCardId);
+    if (isInHand && action.cardId) {
+      // Replace the discarded card with drawnCard in slots
+      const newSlots: [Card[], Card[], Card[], Card[]] = [
+        state.humanSlots[0]!.map((c) => (c.id === finishingCardId ? state.drawnCard! : c)),
+        state.humanSlots[1]!.map((c) => (c.id === finishingCardId ? state.drawnCard! : c)),
+        state.humanSlots[2]!.map((c) => (c.id === finishingCardId ? state.drawnCard! : c)),
+        state.humanSlots[3]!.map((c) => (c.id === finishingCardId ? state.drawnCard! : c)),
+      ];
+      declarationResult = evaluateDeclaration(newSlots, state.wildRank);
     } else {
+      // Discarding drawnCard, evaluate slots as-is
       declarationResult = evaluateDeclaration(
         [state.humanSlots[0]!, state.humanSlots[1]!, state.humanSlots[2]!, state.humanSlots[3]!],
         state.wildRank
       );
     }
   } else {
-    // AI: evaluate arrangeHand(finishing hand).slots
+    // AI: evaluate arrangeHand(finishingHand).slots
     const arranged = arrangeHand(finishingHand, state.wildRank);
     declarationResult = evaluateDeclaration(arranged.slots, state.wildRank);
   }

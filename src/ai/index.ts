@@ -22,6 +22,10 @@ export { decideDiscard } from './decide-discard';
 // Integration
 export { playAiTurn } from './play-turn';
 
+// Simulation
+export { runAiVsAi, runOneGame } from './simulation';
+export type { SimulationStats, GameRecord } from './simulation';
+
 // Utilities
 export { compareScoredOptions } from './comparator';
 export type { ScoredOption } from './comparator';
