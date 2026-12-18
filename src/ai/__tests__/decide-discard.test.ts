@@ -40,6 +40,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -86,6 +87,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -134,6 +136,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -181,6 +184,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -226,6 +230,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       let mistakeCount = 0;
@@ -263,6 +268,7 @@ describe('decideDiscard', () => {
             wildRank,
             turnCount: 1,
             stockCount: 80,
+      drawnCard: null,
           };
 
           const rng1 = createRng(42);
@@ -292,6 +298,7 @@ describe('decideDiscard', () => {
             wildRank,
             turnCount: 1,
             stockCount: 80,
+      drawnCard: null,
           };
 
           const view2: AiView = {
@@ -302,6 +309,7 @@ describe('decideDiscard', () => {
             wildRank,
             turnCount: 1,
             stockCount: 80,
+      drawnCard: null,
           };
 
           const rng1 = createRng(42);
@@ -353,6 +361,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng1 = createRng(100);
@@ -401,6 +410,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -443,6 +453,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -482,6 +493,7 @@ describe('decideDiscard', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const rng = createRng(42);
@@ -522,6 +534,7 @@ describe('decideDiscard', () => {
           wildRank,
           turnCount: 1,
           stockCount: 80,
+      drawnCard: null,
         };
 
         const iterations = 100;

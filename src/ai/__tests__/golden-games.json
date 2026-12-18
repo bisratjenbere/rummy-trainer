@@ -1,0 +1,82 @@
+[
+  {
+    "seed": 1000,
+    "turnCount": 4,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 3,
+    "actionsHash": "5ce89407"
+  },
+  {
+    "seed": 1001,
+    "turnCount": 7,
+    "winner": "human",
+    "aiScore": 49,
+    "humanScore": 0,
+    "actionsHash": "251aed33"
+  },
+  {
+    "seed": 1002,
+    "turnCount": 2,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 80,
+    "actionsHash": "62d1d620"
+  },
+  {
+    "seed": 1003,
+    "turnCount": 8,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 10,
+    "actionsHash": "-15f43649"
+  },
+  {
+    "seed": 1004,
+    "turnCount": 14,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 3,
+    "actionsHash": "-215d8b52"
+  },
+  {
+    "seed": 1005,
+    "turnCount": 14,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 16,
+    "actionsHash": "750ebccb"
+  },
+  {
+    "seed": 1006,
+    "turnCount": 18,
+    "winner": "human",
+    "aiScore": 39,
+    "humanScore": 0,
+    "actionsHash": "440afd6d"
+  },
+  {
+    "seed": 1007,
+    "turnCount": 6,
+    "winner": "human",
+    "aiScore": 2,
+    "humanScore": 0,
+    "actionsHash": "-5345c3cc"
+  },
+  {
+    "seed": 1008,
+    "turnCount": 9,
+    "winner": "ai",
+    "aiScore": 0,
+    "humanScore": 4,
+    "actionsHash": "-6addff0d"
+  },
+  {
+    "seed": 1009,
+    "turnCount": 4,
+    "winner": "human",
+    "aiScore": 51,
+    "humanScore": 0,
+    "actionsHash": "6ae88987"
+  }
+]

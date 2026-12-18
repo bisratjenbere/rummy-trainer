@@ -25,6 +25,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -55,6 +56,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -86,6 +88,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -113,6 +116,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -142,6 +146,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -168,6 +173,7 @@ describe('decideDraw', () => {
         wildRank: 8,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const decision = decideDraw(view, AI_PROFILES.NORMAL);
@@ -200,6 +206,7 @@ describe('decideDraw', () => {
               wildRank,
               turnCount: 1,
               stockCount: 80,
+      drawnCard: null,
             };
 
             const profile =
@@ -246,6 +253,7 @@ describe('decideDraw', () => {
         wildRank,
         turnCount: 1,
         stockCount: 80,
+      drawnCard: null,
       };
 
       const iterations = 100;

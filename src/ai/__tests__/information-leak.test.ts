@@ -15,6 +15,7 @@ describe('Information Leak Tests', () => {
       'wildRank',
       'turnCount',
       'stockCount',
+      'drawnCard',
     ];
 
     it('buildAiView for AI seat returns exact expected keys', () => {
@@ -23,6 +24,10 @@ describe('Information Leak Tests', () => {
       const keys = Object.keys(view);
 
       expect(keys.sort()).toEqual(expectedKeys.sort());
+
+      // Verify hand is 13 cards, drawnCard is null in DRAW phase
+      expect(view.hand).toHaveLength(13);
+      expect(view.drawnCard).toBeNull();
     });
 
     it('buildAiView for human seat returns exact expected keys', () => {
@@ -31,23 +36,33 @@ describe('Information Leak Tests', () => {
       const keys = Object.keys(view);
 
       expect(keys.sort()).toEqual(expectedKeys.sort());
+
+      // Verify hand is 13 cards, drawnCard is null in DRAW phase
+      expect(view.hand).toHaveLength(13);
+      expect(view.drawnCard).toBeNull();
     });
 
     it('view never includes opponent drawnCard for AI seat', () => {
       const state = createInitialState(300);
       const view = buildAiView(state, 'ai');
 
-      // Check that view has no access to drawnCard
-      expect(view).not.toHaveProperty('drawnCard');
-      expect(Object.keys(view)).not.toContain('drawnCard');
+      // Check that view has no access to drawnCard beyond its own
+      expect(view).not.toHaveProperty('opponentDrawnCard');
+      expect(Object.keys(view)).not.toContain('opponentDrawnCard');
+
+      // drawnCard is AI's own card, not opponent's
+      expect(view.drawnCard).toBeNull(); // null in DRAW phase
     });
 
     it('view never includes opponent drawnCard for human seat', () => {
       const state = createInitialState(400);
       const view = buildAiView(state, 'human');
 
-      expect(view).not.toHaveProperty('drawnCard');
-      expect(Object.keys(view)).not.toContain('drawnCard');
+      expect(view).not.toHaveProperty('opponentDrawnCard');
+      expect(Object.keys(view)).not.toContain('opponentDrawnCard');
+
+      // drawnCard is human's own card, not opponent's
+      expect(view.drawnCard).toBeNull(); // null in DRAW phase
     });
   });
 

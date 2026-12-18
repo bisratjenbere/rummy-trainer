@@ -4,6 +4,7 @@ import { discardOptions, isolated } from '../engine/discard-options';
 import { arrangeHand } from '../engine/arrange';
 import { evaluateDeclaration } from '../engine/declaration';
 import { isNearSameSuit, isSameRankOtherSuit } from '../engine/proximity';
+import { finishingHand } from '../engine/finishing-hand';
 import { compareScoredOptions } from './comparator';
 import type { ScoredOption } from './comparator';
 
@@ -31,16 +32,22 @@ export function decideDiscard(
   // RNG discipline: call next() exactly once at the start, every path
   const rngValue = rng.next();
 
-  // Step 1: Get all discard options
-  const options = discardOptions(view.hand, view.wildRank);
+  // Step 1: Build all discard candidates from hand (13) + drawnCard (1) = 14 total
+  if (!view.drawnCard) {
+    throw new Error('decideDiscard called without drawnCard');
+  }
 
-  // Step 2: Check for valid declarations
-  const validDeclarations: Array<{ option: DiscardOption; points: number }> =
-    [];
+  const allCards = [...view.hand, view.drawnCard];
+  const options = discardOptions(allCards, view.wildRank);
+
+  // Step 2: Check for valid declarations using finishingHand
+  const validDeclarations: Array<{ option: DiscardOption; points: number }> = [];
 
   for (const option of options) {
     if (option.deadwood === 0) {
-      const arranged = arrangeHand(option.rest, view.wildRank);
+      // Compute the 13-card finishing hand using the shared function
+      const finishing = finishingHand(view.hand, view.drawnCard, option.card.id);
+      const arranged = arrangeHand(finishing, view.wildRank);
       const result = evaluateDeclaration(arranged.slots, view.wildRank);
       if (result.valid) {
         validDeclarations.push({ option, points: option.points });

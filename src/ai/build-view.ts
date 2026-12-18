@@ -11,33 +11,24 @@ import { compareCardIds } from '../engine/utils';
  * @returns AiView with only observable information
  */
 export function buildAiView(state: GameState, side: Player): AiView {
-  // Determine hand
+  // Determine hand (always 13 cards, never includes drawnCard)
   let hand: Card[];
-  
+
   if (side === 'ai') {
-    // AI seat
-    if (state.phase === 'DISCARD' && state.drawnCard !== null) {
-      hand = [...state.aiHand, state.drawnCard];
-    } else {
-      hand = [...state.aiHand];
-    }
+    // AI seat: use aiHand (13 cards)
+    hand = [...state.aiHand];
   } else {
-    // Human seat
-    const flat = state.humanSlots.flat();
-    if (state.drawnCard !== null) {
-      hand = [...flat, state.drawnCard];
-    } else {
-      hand = [...flat];
-    }
+    // Human seat: flatten slots (13 cards)
+    hand = state.humanSlots.flat();
   }
-  
+
   // Sort hand by compareCardIds for determinism
   hand.sort(compareCardIds);
-  
+
   // Determine opponent histories
   let opponentDiscardedHistory: readonly Card[];
   let opponentPickedFromDiscardHistory: readonly Card[];
-  
+
   if (side === 'ai') {
     // Opponent is human
     opponentDiscardedHistory = state.humanDiscardedHistory;
@@ -47,7 +38,13 @@ export function buildAiView(state: GameState, side: Player): AiView {
     opponentDiscardedHistory = state.aiDiscardedHistory;
     opponentPickedFromDiscardHistory = state.aiPickedFromDiscardHistory;
   }
-  
+
+  // Include drawnCard only if it belongs to this seat
+  // drawnCard belongs to currentPlayer in DISCARD phase
+  const ownDrawnCard = state.phase === 'DISCARD' && state.currentPlayer === side
+    ? state.drawnCard
+    : null;
+
   return {
     hand,
     discardPile: state.discardPile,
@@ -56,5 +53,6 @@ export function buildAiView(state: GameState, side: Player): AiView {
     wildRank: state.wildRank,
     turnCount: state.turnCount,
     stockCount: state.stock.length,
+    drawnCard: ownDrawnCard,
   };
 }

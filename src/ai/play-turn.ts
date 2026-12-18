@@ -101,23 +101,65 @@ export function playAiTurn(
 
   // Step 7: Apply discard or declare action
   if (discardDecision.action === 'DECLARE') {
-    // If controlling human seat, auto-arrange first
+    // Determine which cardId to pass to DECLARE
+    let declareCardId: string | undefined;
+
     if (side === 'human') {
+      // Human seat: swap to put discard card in drawnCard, then discard drawnCard
+      if (discardDecision.cardId !== currentState.drawnCard?.id) {
+        // Find the slot position of the declared card
+        let slotIndex = -1;
+        let cardIndex = -1;
+
+        for (let s = 0; s < 4; s++) {
+          const slot = currentState.humanSlots[s];
+          if (!slot) continue;
+          const idx = slot.findIndex((c) => c.id === discardDecision.cardId);
+          if (idx !== -1) {
+            slotIndex = s;
+            cardIndex = idx;
+            break;
+          }
+        }
+
+        if (slotIndex !== -1 && cardIndex !== -1) {
+          // Swap this card with drawnCard
+          const swapResult = reduce(currentState, {
+            type: 'SWAP',
+            positionA: { slot: slotIndex as 0 | 1 | 2 | 3, index: cardIndex },
+            positionB: 'drawn',
+          });
+
+          if (!swapResult.ok) {
+            throw new Error(`AI swap before declare failed: ${swapResult.error}`);
+          }
+
+          currentState = swapResult.state;
+        }
+      }
+
+      // Now auto-arrange to get valid declaration slots
       const arrangeResult = reduce(currentState, {
         type: 'AUTO_ARRANGE',
       });
 
       if (!arrangeResult.ok) {
-        throw new Error(`AI auto-arrange failed: ${arrangeResult.error}`);
+        throw new Error(`AI auto-arrange before declare failed: ${arrangeResult.error}`);
       }
 
       currentState = arrangeResult.state;
+
+      // Discard drawnCard (after swap, this is the originally chosen card)
+      declareCardId = undefined;
+    } else {
+      // AI seat: pass the cardId directly, DECLARE will handle the logic
+      declareCardId = discardDecision.cardId;
     }
 
     // Apply declare action
     const declareResult = reduce(currentState, {
       type: 'DECLARE',
-      cardId: discardDecision.cardId,
+      cardId: declareCardId,
     });
 
     if (!declareResult.ok) {

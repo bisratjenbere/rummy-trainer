@@ -32,6 +32,7 @@ export { getPoints, isWild } from './card-helpers';
 
 // Discard options (M1-Engine-Patch)
 export { discardOptions, neighbourCount, isolated } from './discard-options';
+export { finishingHand } from './finishing-hand';
 
 // Constants
 export {
