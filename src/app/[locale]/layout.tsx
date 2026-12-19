@@ -1,22 +1,25 @@
-import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { Noto_Sans, Noto_Sans_Ethiopic } from "next/font/google";
-import "../globals.css";
+import { NextIntlClientProvider } from 'next-intl';
+import { getMessages } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { Noto_Sans, Noto_Sans_Ethiopic } from 'next/font/google';
+import { locales } from '@/i18n/request';
+import './globals.css';
 
-const notoSans = Noto_Sans({ subsets: ["latin"], variable: "--font-noto-sans" });
-const notoSansEthiopic = Noto_Sans_Ethiopic({
-  subsets: ["ethiopic"],
-  variable: "--font-noto-sans-ethiopic",
+const notoSans = Noto_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '600', '700'],
+  variable: '--font-sans',
 });
 
-export const metadata: Metadata = {
-  title: "Rummy Strategy Trainer",
-  description: "13-Card Rummy Strategy Trainer with AI opponent",
-};
+const notoSansEthiopic = Noto_Sans_Ethiopic({
+  subsets: ['ethiopic'],
+  weight: ['400', '600', '700'],
+  variable: '--font-ethiopic',
+});
 
-const locales = ["en", "am"];
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
 export default async function LocaleLayout({
   children,
@@ -27,18 +30,16 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  if (!locales.includes(locale)) {
+  // Ensure valid locale
+  if (!locales.includes(locale as (typeof locales)[number])) {
     notFound();
   }
 
   const messages = await getMessages();
 
   return (
-    <html
-      lang={locale}
-      className={`${notoSans.variable} ${notoSansEthiopic.variable}`}
-    >
-      <body className={locale === "am" ? "font-[family-name:var(--font-noto-sans-ethiopic)]" : "font-[family-name:var(--font-noto-sans)]"}>
+    <html lang={locale} className={`${notoSans.variable} ${notoSansEthiopic.variable}`}>
+      <body className="font-sans">
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

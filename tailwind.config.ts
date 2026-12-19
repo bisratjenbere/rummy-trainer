@@ -7,7 +7,12 @@ const config: Config = {
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        sans: ['var(--font-noto-sans)', 'system-ui', 'sans-serif'],
+        ethiopic: ['var(--font-noto-sans-ethiopic)', 'var(--font-noto-sans)', 'system-ui', 'sans-serif'],
+      },
+    },
   },
   plugins: [],
 };
