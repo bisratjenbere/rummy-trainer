@@ -127,6 +127,22 @@ If sizes are wrong, return only `WRONG_SLOT_SIZES`. Otherwise return every reaso
 - **Turn cap:** if `turnCount` exceeds `MAX_TURNS` (100), the round ends as a `DRAW` and both sides score `handScore` of their hand. This stops AI-vs-AI simulations from looping forever.
 - Illegal actions never throw. The reducer returns `{ ok: false, error }` and leaves state untouched.
 
+### Action and Position Types
+
+```typescript
+export type Action =
+  | { type: "DRAW_DECK"; reason?: string }
+  | { type: "DRAW_DISCARD"; reason?: string }
+  | { type: "SWAP"; positionA: CardPosition; positionB: CardPosition }
+  | { type: "DISCARD"; cardId?: string; reason?: string }
+  | { type: "DECLARE"; cardId?: string; reason?: string }
+  | { type: "AUTO_ARRANGE" };
+
+export type CardPosition =
+  | "drawn"
+  | { slot: 0 | 1 | 2 | 3; index: number };
+```
+
 ## 6. Canonical pattern primitives (engine exports these; coach uses them)
 
 **Sequence outs of a same-suit consecutive pair (r, r+1):** the distinct cards that complete a pure 3-run: rank `r-1` if `r-1 >= 1`, and rank `r+2` if `r+2 <= 14` (14 = Ace).
